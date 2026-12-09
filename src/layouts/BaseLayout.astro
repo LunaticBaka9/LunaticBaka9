@@ -1,19 +1,20 @@
 ---
 /**
  * 模块用途：
- *   全站通用基础页面布局（BaseLayout），统一拼装 HTML 骨架、元信息（BaseHead）、
- *   顶部终端导航栏（Header）、主内容插槽与底部状态栏（Footer）。
+ *   全站通用基础页面布局（BaseLayout），组装 Win95 / Win98 单层底栏桌面骨架：
+ *   视口锁定桌面工作区（<main data-desktop-workspace>，内含桌面图标与各窗口）
+ *   与固定最底部的单层经典任务栏（Taskbar），桌面背景无缝贴合任务栏顶部。
  *
  * 使用方法：
  *   <BaseLayout title="首页 | LunaticBaka9" description="页面描述">
- *     <WindowCard title="~/hello">...</WindowCard>
+ *     <WindowCard title="~/whoami" windowId="win-whoami">...</WindowCard>
  *   </BaseLayout>
  */
 
 import type { ImageMetadata } from 'astro';
 import BaseHead from '../components/BaseHead.astro';
-import Footer from '../components/Footer.astro';
 import Header from '../components/Header.astro';
+import Taskbar from '../components/Taskbar.astro';
 import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
 
 export interface Props {
@@ -42,10 +43,48 @@ const {
 		<slot name="head" />
 	</head>
 	<body>
-		<Header />
-		<main>
+		<main class="desktop-workspace" data-desktop-workspace>
+			<Header />
 			<slot />
 		</main>
-		<Footer />
+		<Taskbar />
+
+		<script>
+			import { initDesktopManager, type DesktopManagerHandle } from '../scripts/desktopManager';
+			import { initSystemSounds, type SystemSoundsHandle } from '../scripts/systemSounds';
+
+			let activeController: DesktopManagerHandle | null = null;
+			let soundController: SystemSoundsHandle | null = null;
+
+			function mountDesktop() {
+				if (activeController) {
+					activeController.destroy();
+					activeController = null;
+				}
+				if (soundController) {
+					soundController.destroy();
+					soundController = null;
+				}
+				const workspace = document.querySelector<HTMLElement>('[data-desktop-workspace]');
+				const taskbar = document.querySelector<HTMLElement>('[data-taskbar]');
+				if (!workspace || !taskbar) return;
+
+				soundController = initSystemSounds();
+				activeController = initDesktopManager({ workspace, taskbar });
+			}
+
+			mountDesktop();
+			document.addEventListener('astro:after-swap', mountDesktop);
+			document.addEventListener('astro:before-swap', () => {
+				if (activeController) {
+					activeController.destroy();
+					activeController = null;
+				}
+				if (soundController) {
+					soundController.destroy();
+					soundController = null;
+				}
+			});
+		</script>
 	</body>
 </html>

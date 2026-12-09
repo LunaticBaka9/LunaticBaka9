@@ -1,15 +1,15 @@
 <!--
   模块用途：
     博客列表客户端交互筛选组件（Vue 3 SFC）。
-    支持按分类标签一键切换与按标题/摘要/标签关键词实时检索，无需整页重载。
-    严格遵守依赖注入：所有文章摘要数据、分类统计及跳转链接均由父级 `.astro` 页面通过 Props 传入。
+    支持按分类标签一键切换与按标题/摘要/标签关键词实时检索；
+    当 `inWindow` 为 true 时，点击分类标签与文章标题均在同一大窗口内切换（不触发整页跳转）。
 
   使用方法：
     <FilterBar
       client:load
       posts={serializedPosts}
       categories={categorySummaries}
-      initialCategory="全部"
+      inWindow={true}
     />
 -->
 <script setup lang="ts">
@@ -40,15 +40,19 @@ const props = withDefaults(
 		categories: FilterCategory[];
 		/** 初始激活分类，默认为“全部” */
 		initialCategory?: string;
+		/** 是否启用窗口内阅读器模式（不触发整页跳转） */
+		inWindow?: boolean;
 	}>(),
 	{
 		initialCategory: '全部',
+		inWindow: false,
 	},
 );
 
 const ALL_LABEL = '全部';
 const activeCategory = ref<string>(props.initialCategory);
 const keyword = ref<string>('');
+const rootEl = ref<HTMLElement | null>(null);
 
 const filteredPosts = computed(() => {
 	const normalizedKeyword = keyword.value.trim().toLowerCase();
@@ -71,10 +75,20 @@ function resetFilters() {
 	activeCategory.value = ALL_LABEL;
 	keyword.value = '';
 }
+
+function openPostInWindow(postId: string) {
+	if (!rootEl.value) return;
+	rootEl.value.dispatchEvent(
+		new CustomEvent('blog:open-post', {
+			detail: { postId },
+			bubbles: true,
+		}),
+	);
+}
 </script>
 
 <template>
-	<div class="filter-bar">
+	<div ref="rootEl" class="filter-bar">
 		<div class="filter-controls">
 			<div class="category-tabs" role="tablist" aria-label="文章分类筛选">
 				<button
@@ -130,14 +144,30 @@ function resetFilters() {
 			<li v-for="post in filteredPosts" :key="post.id" class="post-card">
 				<div class="post-meta">
 					<time class="post-date">{{ post.dateLabel }}</time>
-					<a class="retro-tag retro-tag--accent" :href="post.categoryHref">
+					<button
+						v-if="inWindow"
+						type="button"
+						class="retro-tag retro-tag--accent category-pill-btn"
+						@click="activeCategory = post.category"
+					>
+						#{{ post.category }}
+					</button>
+					<a v-else class="retro-tag retro-tag--accent" :href="post.categoryHref">
 						#{{ post.category }}
 					</a>
 					<span class="post-reading">{{ post.readingTimeLabel }}</span>
 				</div>
 
 				<h3 class="post-title">
-					<a :href="post.href">{{ post.title }}</a>
+					<button
+						v-if="inWindow"
+						type="button"
+						class="post-title-btn"
+						@click="openPostInWindow(post.id)"
+					>
+						{{ post.title }}
+					</button>
+					<a v-else :href="post.href">{{ post.title }}</a>
 				</h3>
 
 				<p class="post-summary">{{ post.description }}</p>
@@ -178,34 +208,42 @@ function resetFilters() {
 	display: inline-flex;
 	align-items: center;
 	gap: 0.4rem;
-	padding: 0.32rem 0.68rem;
+	padding: 0.3rem 0.65rem;
 	font-family: var(--font-mono);
-	font-size: 0.82rem;
-	color: var(--retro-text);
-	background: var(--retro-panel-alt);
-	border: 1px solid var(--retro-border);
-	border-radius: var(--retro-radius);
+	font-size: 0.8rem;
+	color: var(--retro-heading);
+	background: var(--win-face);
+	border: 1px solid;
+	border-color: var(--win-light) var(--win-dark) var(--win-dark) var(--win-light);
+	box-shadow:
+		inset 1px 1px 0 var(--win-highlight),
+		inset -1px -1px 0 var(--win-shadow);
+	border-radius: 0;
 	cursor: pointer;
-	transition:
-		border-color 0.15s ease,
-		color 0.15s ease,
-		background-color 0.15s ease;
 }
 
 .tab-btn:hover {
-	border-color: var(--retro-accent);
-	color: var(--retro-heading);
+	background: var(--win-face-hover);
+	color: var(--retro-accent);
 }
 
+.tab-btn:active,
 .tab-btn--active {
 	color: var(--retro-accent);
-	border-color: var(--retro-accent);
 	background: var(--retro-accent-soft);
-	font-weight: 600;
+	border-color: var(--win-dark) var(--win-light) var(--win-light) var(--win-dark);
+	box-shadow:
+		inset 1px 1px 0 var(--win-shadow),
+		inset -1px -1px 0 var(--win-highlight);
+	font-weight: 700;
+}
+
+.tab-btn:active {
+	transform: translate(1px, 1px);
 }
 
 .tab-count {
-	font-size: 0.74rem;
+	font-size: 0.72rem;
 	color: var(--retro-muted);
 }
 
@@ -214,13 +252,18 @@ function resetFilters() {
 	align-items: center;
 	gap: 0.5rem;
 	padding: 0.4rem 0.7rem;
-	background: var(--retro-bg);
-	border: 1px solid var(--retro-border-strong);
-	border-radius: var(--retro-radius);
+	background: var(--win-field);
+	border: 1px solid;
+	border-color: var(--win-dark) var(--win-light) var(--win-light) var(--win-dark);
+	box-shadow:
+		inset 1px 1px 0 var(--win-shadow),
+		inset -1px -1px 0 var(--win-highlight);
+	border-radius: 0;
 }
 
 .search-box:focus-within {
-	border-color: var(--retro-accent);
+	outline: 1px dotted var(--retro-accent);
+	outline-offset: -3px;
 }
 
 .search-prompt {
@@ -279,14 +322,17 @@ function resetFilters() {
 	flex-direction: column;
 	gap: 0.45rem;
 	padding: 0.95rem 1.05rem;
-	background: var(--retro-panel-alt);
-	border: 1px solid var(--retro-border);
-	border-radius: var(--retro-radius);
-	transition: border-color 0.15s ease;
+	background: var(--win-field);
+	border: 1px solid;
+	border-color: var(--win-dark) var(--win-light) var(--win-light) var(--win-dark);
+	box-shadow:
+		inset 1px 1px 0 var(--win-shadow),
+		inset -1px -1px 0 var(--win-highlight);
+	border-radius: 0;
 }
 
 .post-card:hover {
-	border-color: var(--retro-accent);
+	background: var(--retro-panel-alt);
 }
 
 .post-meta {
@@ -299,23 +345,38 @@ function resetFilters() {
 	color: var(--retro-muted);
 }
 
+.category-pill-btn {
+	cursor: pointer;
+}
+
 .post-title {
 	margin: 0;
-	font-size: 1.08rem;
+	font-size: 1.06rem;
 }
 
-.post-title a {
+.post-title a,
+.post-title-btn {
+	padding: 0;
+	border: none;
+	background: transparent;
+	font-family: var(--font-mono);
+	font-size: inherit;
+	font-weight: 700;
 	color: var(--retro-heading);
+	text-align: left;
 	text-decoration: none;
+	cursor: pointer;
 }
 
-.post-title a:hover {
+.post-title a:hover,
+.post-title-btn:hover {
 	color: var(--retro-accent);
+	text-decoration: underline;
 }
 
 .post-summary {
 	margin: 0;
-	font-size: 0.93rem;
+	font-size: 0.92rem;
 	line-height: 1.65;
 	color: var(--retro-text);
 }
@@ -331,7 +392,7 @@ function resetFilters() {
 	padding: 1.5rem 1rem;
 	text-align: center;
 	border: 1px dashed var(--retro-border-strong);
-	border-radius: var(--retro-radius);
+	border-radius: 0;
 }
 
 .empty-text {

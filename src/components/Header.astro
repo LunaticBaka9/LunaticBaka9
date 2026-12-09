@@ -1,19 +1,19 @@
 ---
 /**
  * 模块用途：
- *   极客复古顶部状态栏 / 终端路径导航组件（Header）。
- *   支持通过 Props 注入站点标题、导航项与社交链接，默认读取 `consts.ts` 的全局配置。
+ *   Win95 / Win98 桌面图标与外部快捷入口组件（Header）。
+ *   - 桌面端（>= 820px）：左侧竖列排布放大版应用桌面图标（单击选中高亮，双击打开/置顶对应窗口），
+ *     右上角独立放置 RSS 与社交外链图标区，避免与系统窗口图标混淆。
+ *   - 移动端（< 820px）：自动切回顶部紧凑横向排列，单击即可跳转或展开内容。
  *
  * 使用方法：
  *   <Header />
- *   或显式注入导航项：<Header navItems={customNav} siteTitle="MySite" />
  */
 
 import { NAV_ITEMS, SITE_TITLE, SOCIAL_LINKS, type NavItem, type SocialLink } from '../consts';
 import { withBase } from '../utils/paths';
-import HeaderLink from './HeaderLink.astro';
 import Icon from './icons/Icon.astro';
-import ThemeToggle from './ThemeToggle.astro';
+import type { IconName } from './icons/icons';
 
 export interface Props {
 	siteTitle?: string;
@@ -26,155 +26,340 @@ const {
 	navItems = NAV_ITEMS,
 	socialLinks = SOCIAL_LINKS,
 } = Astro.props;
+
+const pathname = Astro.url.pathname.replace(import.meta.env.BASE_URL, '/');
+
+interface AppIconEntry {
+	label: string;
+	href: string;
+	windowId: string;
+	icon: IconName;
+	active: boolean;
+}
+
+function resolveNavIcon(href: string): IconName {
+	if (href === '/') return 'computer';
+	if (href.startsWith('/projects')) return 'folder';
+	if (href.startsWith('/blog')) return 'terminal';
+	if (href.startsWith('/timeline')) return 'clock';
+	return 'user';
+}
+
+function resolveTargetWindowId(href: string): string {
+	if (href === '/') return 'win-whoami';
+	if (href.startsWith('/projects')) return 'win-projects';
+	if (href.startsWith('/blog')) return 'win-blog';
+	if (href.startsWith('/timeline')) return 'win-timeline';
+	return 'win-about';
+}
+
+function isNavActive(href: string): boolean {
+	if (href === '/') {
+		return pathname === '/' || pathname === '';
+	}
+	return pathname === href || pathname.startsWith(`${href}/`);
+}
+
+const appIcons: AppIconEntry[] = [
+	...navItems.map((item) => ({
+		label: item.label,
+		href: item.href,
+		windowId: resolveTargetWindowId(item.href),
+		icon: resolveNavIcon(item.href),
+		active: isNavActive(item.href),
+	})),
+	{
+		label: '~/about',
+		href: '/about',
+		windowId: 'win-about',
+		icon: 'user',
+		active: isNavActive('/about'),
+	},
+];
 ---
 
-<header class="site-header">
-	<nav class="site-nav" aria-label="主导航">
-		<a class="brand" href={withBase('/')}>
-			<span class="brand-prompt" aria-hidden="true">&gt;_</span>
-			<span class="brand-name">{siteTitle}</span>
-		</a>
-
-		<div class="internal-links">
-			{navItems.map((item) => <HeaderLink href={item.href}>{item.label}</HeaderLink>)}
-		</div>
-
-		<div class="header-actions">
-			<ThemeToggle />
-			<div class="social-links">
-				{
-					socialLinks.map((link) => (
-						<a
-							href={link.href}
-							target="_blank"
-							rel="noopener noreferrer"
-							title={link.name}
-						>
-							<span class="sr-only">{link.ariaLabel}</span>
-							<Icon name={link.icon} size={20} />
-						</a>
-					))
-				}
-			</div>
-		</div>
+<header class="desktop-header" aria-label={`${siteTitle} 桌面图标`}>
+	<!-- 左侧竖列应用图标：单击选中高亮，双击打开窗口 -->
+	<nav class="desktop-icons-column" data-desktop-icon-list aria-label="桌面应用图标">
+		{
+			appIcons.map((entry) => (
+				<a
+					href={withBase(entry.href)}
+					class:list={['app-icon', { 'is-route-active': entry.active }]}
+					data-desktop-icon
+					data-target-window={entry.windowId}
+					data-href={withBase(entry.href)}
+					aria-selected="false"
+					title={`${entry.label}（双击打开窗口）`}
+				>
+					<span class="app-icon-box" aria-hidden="true">
+						<Icon name={entry.icon} size={28} />
+					</span>
+					<span class="app-icon-label">{entry.label}</span>
+				</a>
+			))
+		}
+		<div class="desktop-icon-hint" aria-hidden="true">双击图标打开</div>
 	</nav>
+
+	<!-- 右上角独立外链区（RSS 与社交账号） -->
+	<aside class="desktop-external-dock" aria-label="外部链接与订阅">
+		<span class="external-dock-title">LINKS</span>
+		<div class="external-dock-items">
+			<a
+				href={withBase('/rss.xml')}
+				target="_blank"
+				rel="noopener noreferrer"
+				class="external-link-btn"
+				title="RSS 订阅（新标签页打开）"
+			>
+				<Icon name="rss" size={16} />
+				<span>RSS</span>
+			</a>
+			{
+				socialLinks.map((link) => (
+					<a
+						href={link.href}
+						target="_blank"
+						rel="noopener noreferrer"
+						class="external-link-btn"
+						title={link.name}
+					>
+						<Icon name={link.icon} size={16} />
+						<span>{link.name}</span>
+						<span class="sr-only">{link.ariaLabel}</span>
+					</a>
+				))
+			}
+		</div>
+	</aside>
 </header>
 
 <style>
-	.site-header {
-		position: sticky;
-		top: 0;
-		z-index: 20;
-		background: var(--retro-panel);
-		border-bottom: 1px solid var(--retro-border-strong);
-		box-shadow: var(--header-shadow);
-		transition:
-			background-color 0.2s ease,
-			border-color 0.2s ease;
+	/* 桌面端：图标直接浮于工作区左右两侧，不占用文档流高度 */
+	.desktop-header {
+		pointer-events: none;
 	}
 
-	.site-nav {
-		max-width: var(--retro-max-width);
-		margin: 0 auto;
-		padding: 0.55rem 1.25rem;
+	.desktop-icons-column {
+		position: absolute;
+		left: 14px;
+		top: 14px;
+		bottom: 14px;
+		z-index: 2;
 		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		gap: 1rem;
+		flex-direction: column;
 		flex-wrap: wrap;
+		align-content: flex-start;
+		gap: 10px 14px;
+		max-height: calc(100% - 28px);
+		pointer-events: none;
 	}
 
-	.brand {
+	.app-icon {
+		pointer-events: auto;
 		display: inline-flex;
+		flex-direction: column;
 		align-items: center;
-		gap: 0.4rem;
-		font-family: var(--font-mono);
-		font-size: 0.96rem;
-		font-weight: 700;
-		color: var(--retro-heading);
+		justify-content: flex-start;
+		gap: 0.3rem;
+		width: 88px;
+		padding: 0.35rem 0.25rem;
+		color: var(--win-desktop-text);
 		text-decoration: none;
-	}
-
-	.brand-prompt {
-		color: var(--retro-signal);
-	}
-
-	.internal-links {
-		display: flex;
-		align-items: center;
-		gap: 0.25rem;
-		flex-wrap: wrap;
-	}
-
-	.internal-links :global(a) {
-		padding: 0.3rem 0.6rem;
-		font-family: var(--font-mono);
-		font-size: 0.86rem;
-		color: var(--retro-muted);
 		border: 1px solid transparent;
-		border-radius: var(--retro-radius);
-		text-decoration: none;
-		transition:
-			color 0.15s ease,
-			border-color 0.15s ease,
-			background-color 0.15s ease;
+		border-radius: 0;
+		user-select: none;
+		cursor: pointer;
 	}
 
-	.internal-links :global(a:hover) {
-		color: var(--retro-heading);
-		background: var(--retro-panel-alt);
-		border-color: var(--retro-border);
+	.app-icon:hover {
+		border: 1px dotted rgba(255, 255, 255, 0.72);
+		background: rgba(0, 0, 128, 0.2);
 	}
 
-	.internal-links :global(a.active) {
-		color: var(--retro-accent);
-		background: var(--retro-accent-soft);
-		border-color: var(--retro-accent);
-		font-weight: 600;
-		text-decoration: none;
-	}
-
-	.header-actions {
-		display: flex;
-		align-items: center;
-		gap: 0.75rem;
-	}
-
-	.social-links {
-		display: flex;
-		align-items: center;
-		gap: 0.45rem;
-	}
-
-	.social-links a {
+	.app-icon-box {
 		display: inline-flex;
 		align-items: center;
 		justify-content: center;
-		padding: 0.32rem;
-		color: var(--retro-muted);
-		border: 1px solid transparent;
-		border-radius: var(--retro-radius);
-		text-decoration: none;
-	}
-
-	.social-links a:hover {
+		width: 44px;
+		height: 44px;
+		background: var(--win-face);
 		color: var(--retro-heading);
-		border-color: var(--retro-border);
-		background: var(--retro-panel-alt);
+		border: 1px solid;
+		border-color: var(--win-light) var(--win-dark) var(--win-dark) var(--win-light);
+		box-shadow:
+			inset 1px 1px 0 var(--win-highlight),
+			inset -1px -1px 0 var(--win-shadow),
+			2px 2px 0 rgba(0, 0, 0, 0.35);
+		transition: filter 0.1s ease;
 	}
 
-	@media (max-width: 760px) {
-		.site-nav {
-			padding: 0.5rem 0.9rem;
+	.app-icon-label {
+		padding: 0.08rem 0.32rem;
+		font-family: var(--font-mono);
+		font-size: 0.74rem;
+		line-height: 1.25;
+		text-align: center;
+		text-shadow: var(--win-desktop-shadow);
+		word-break: break-word;
+		border: 1px solid transparent;
+	}
+
+	/* 单击选中态：经典 Win95 蓝底白字高亮 + 虚线框 */
+	.app-icon.is-selected,
+	.app-icon:focus-visible {
+		outline: none;
+		border: 1px dotted var(--win-highlight);
+	}
+
+	.app-icon.is-selected .app-icon-box {
+		filter: brightness(0.92) contrast(1.08);
+	}
+
+	.app-icon.is-selected .app-icon-label {
+		background: var(--retro-accent);
+		color: #ffffff;
+		text-shadow: none;
+		border: 1px dotted var(--win-highlight);
+	}
+
+	:global(html[data-theme='night']) .app-icon.is-selected .app-icon-label {
+		color: #000000;
+		font-weight: 700;
+	}
+
+	.desktop-icon-hint {
+		pointer-events: none;
+		width: 88px;
+		padding: 0.2rem 0.25rem;
+		font-family: var(--font-mono);
+		font-size: 0.66rem;
+		line-height: 1.25;
+		text-align: center;
+		color: var(--win-desktop-text);
+		text-shadow: var(--win-desktop-shadow);
+		opacity: 0.86;
+	}
+
+	/* 右上角独立外链区 */
+	.desktop-external-dock {
+		pointer-events: auto;
+		position: absolute;
+		right: 14px;
+		top: 14px;
+		z-index: 2;
+		display: flex;
+		flex-direction: column;
+		align-items: stretch;
+		gap: 4px;
+		padding: 4px;
+		background: var(--win-face);
+		border: 1px solid;
+		border-color: var(--win-light) var(--win-dark) var(--win-dark) var(--win-light);
+		box-shadow:
+			inset 1px 1px 0 var(--win-highlight),
+			inset -1px -1px 0 var(--win-shadow),
+			2px 2px 0 rgba(0, 0, 0, 0.35);
+	}
+
+	.external-dock-title {
+		padding: 0.1rem 0.35rem;
+		background: var(--win-title-inactive);
+		color: var(--win-title-inactive-text);
+		font-family: var(--font-mono);
+		font-size: 0.66rem;
+		font-weight: 700;
+		letter-spacing: 0.06em;
+		text-align: center;
+	}
+
+	.external-dock-items {
+		display: flex;
+		flex-direction: column;
+		gap: 3px;
+	}
+
+	.external-link-btn {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.35rem;
+		padding: 0.24rem 0.48rem;
+		background: var(--win-face);
+		color: var(--retro-heading);
+		font-family: var(--font-mono);
+		font-size: 0.72rem;
+		text-decoration: none;
+		border: 1px solid;
+		border-color: var(--win-light) var(--win-dark) var(--win-dark) var(--win-light);
+		box-shadow:
+			inset 1px 1px 0 var(--win-highlight),
+			inset -1px -1px 0 var(--win-shadow);
+		white-space: nowrap;
+	}
+
+	.external-link-btn:hover {
+		background: var(--win-face-hover);
+		color: var(--retro-accent);
+	}
+
+	.external-link-btn:active {
+		border-color: var(--win-dark) var(--win-light) var(--win-light) var(--win-dark);
+		box-shadow:
+			inset 1px 1px 0 var(--win-shadow),
+			inset -1px -1px 0 var(--win-highlight);
+		transform: translate(1px, 1px);
+	}
+
+	/* 移动端（< 820px）：回退为顶部紧凑流式图标栏 */
+	@media (max-width: 819px) {
+		.desktop-header {
+			pointer-events: auto;
+			display: flex;
+			flex-direction: column;
+			gap: 0.55rem;
 		}
-		.social-links {
+
+		.desktop-icons-column,
+		.desktop-external-dock {
+			position: static;
+			max-height: none;
+			pointer-events: auto;
+		}
+
+		.desktop-icons-column {
+			flex-direction: row;
+			flex-wrap: wrap;
+			gap: 0.45rem;
+		}
+
+		.app-icon {
+			width: 70px;
+			padding: 0.25rem 0.2rem;
+		}
+
+		.app-icon-box {
+			width: 38px;
+			height: 38px;
+		}
+
+		.app-icon-label {
+			font-size: 0.68rem;
+		}
+
+		.desktop-icon-hint {
 			display: none;
 		}
-		.internal-links {
-			order: 3;
-			width: 100%;
-			padding-top: 0.45rem;
-			border-top: 1px dashed var(--retro-border);
+
+		.desktop-external-dock {
+			flex-direction: row;
+			align-items: center;
+			flex-wrap: wrap;
+		}
+
+		.external-dock-items {
+			flex-direction: row;
+			flex-wrap: wrap;
 		}
 	}
 </style>

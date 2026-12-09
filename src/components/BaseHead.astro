@@ -35,14 +35,29 @@ const { title, description, image = FallbackImage } = Astro.props;
 		const applyTheme = () => {
 			try {
 				const stored = localStorage.getItem('theme');
-				const theme = stored === 'light' || stored === 'night' ? stored : 'night';
+				const theme = stored === 'light' || stored === 'night' ? stored : 'light';
 				document.documentElement.dataset.theme = theme;
 			} catch {
-				document.documentElement.dataset.theme = 'night';
+				document.documentElement.dataset.theme = 'light';
+			}
+		};
+		const applySoundMuted = () => {
+			try {
+				if (localStorage.getItem('system-sounds-muted') === '1') {
+					document.documentElement.dataset.soundMuted = '1';
+				} else {
+					delete document.documentElement.dataset.soundMuted;
+				}
+			} catch {
+				// 隐私模式下保持默认开启
 			}
 		};
 		applyTheme();
-		document.addEventListener('astro:after-swap', applyTheme);
+		applySoundMuted();
+		document.addEventListener('astro:after-swap', () => {
+			applyTheme();
+			applySoundMuted();
+		});
 	})();
 </script>
 <link rel="icon" type="image/svg+xml" href={withBase('/favicon.svg')} />

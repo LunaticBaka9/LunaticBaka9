@@ -1,8 +1,8 @@
 ---
 /**
  * 模块用途：
- *   极客复古底部状态栏页脚组件（Footer）。
- *   负责展示版权信息、构建状态标记与社交图标链接，数据通过 Props 注入（默认取 `consts.ts`）。
+ *   Win95 / Win98 桌面底部版权与链接信息条（Footer）。
+ *   位于主桌面区与固定底部任务栏之间，保留版权声明、RSS、时间轴与社交外链。
  *
  * 使用方法：
  *   <Footer />
@@ -24,20 +24,27 @@ const currentYear = new Date().getFullYear();
 <footer class="site-footer">
 	<div class="footer-inner">
 		<div class="footer-status">
-			<span class="status-dot" aria-hidden="true"></span>
-			<span>&copy; {currentYear} {owner}</span>
-			<span class="sep" aria-hidden="true">|</span>
-			<a href={withBase('/rss.xml')}>RSS</a>
-			<span class="sep" aria-hidden="true">|</span>
-			<a href={withBase('/timeline')}>~/timeline</a>
+			<span class="status-cell">
+				<span class="status-dot" aria-hidden="true"></span>
+				<span>&copy; {currentYear} {owner}</span>
+			</span>
+			<a class="status-cell status-link" href={withBase('/rss.xml')}>RSS</a>
+			<a class="status-cell status-link" href={withBase('/timeline')}>~/timeline</a>
+			<a class="status-cell status-link" href={withBase('/about')}>~/about</a>
 		</div>
 
 		<div class="social-links">
 			{
 				socialLinks.map((link) => (
-					<a href={link.href} target="_blank" rel="noopener noreferrer" title={link.name}>
+					<a
+						class="status-cell status-link"
+						href={link.href}
+						target="_blank"
+						rel="noopener noreferrer"
+						title={link.name}
+					>
 						<span class="sr-only">{link.ariaLabel}</span>
-						<Icon name={link.icon} size={22} />
+						<Icon name={link.icon} size={16} />
 					</a>
 				))
 			}
@@ -48,65 +55,53 @@ const currentYear = new Date().getFullYear();
 <style>
 	.site-footer {
 		margin-top: auto;
-		background: var(--retro-panel);
-		border-top: 1px solid var(--retro-border-strong);
-		color: var(--retro-muted);
+		background: var(--win-face);
+		border-top: 1px solid var(--win-highlight);
+		box-shadow: inset 0 1px 0 var(--win-light);
+		color: var(--retro-heading);
 		font-family: var(--font-mono);
-		font-size: 0.82rem;
+		font-size: 0.78rem;
 	}
 
 	.footer-inner {
-		max-width: var(--retro-max-width);
+		max-width: 1180px;
 		margin: 0 auto;
-		padding: 1rem 1.25rem;
+		padding: 0.45rem 1.25rem;
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
-		gap: 1rem;
+		gap: 0.75rem;
 		flex-wrap: wrap;
 	}
 
-	.footer-status {
+	.footer-status,
+	.social-links {
 		display: inline-flex;
 		align-items: center;
-		gap: 0.55rem;
+		gap: 0.45rem;
 		flex-wrap: wrap;
+	}
+
+	.status-cell {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.35rem;
+		padding: 0.16rem 0.5rem;
+		background: var(--win-face);
+		color: var(--retro-muted);
+		border: 1px solid;
+		border-color: var(--win-shadow) var(--win-highlight) var(--win-highlight) var(--win-shadow);
+		text-decoration: none;
+	}
+
+	.status-link:hover {
+		color: var(--retro-accent);
+		background: var(--win-face-hover);
 	}
 
 	.status-dot {
-		width: 8px;
-		height: 8px;
-		border-radius: 1px;
+		width: 7px;
+		height: 7px;
 		background: var(--retro-signal);
-	}
-
-	.footer-status a {
-		color: var(--retro-muted);
-		text-decoration: none;
-	}
-
-	.footer-status a:hover {
-		color: var(--retro-accent);
-	}
-
-	.sep {
-		color: var(--retro-border-strong);
-	}
-
-	.social-links {
-		display: flex;
-		align-items: center;
-		gap: 0.75rem;
-	}
-
-	.social-links a {
-		display: inline-flex;
-		color: var(--retro-muted);
-		text-decoration: none;
-		transition: color 0.15s ease;
-	}
-
-	.social-links a:hover {
-		color: var(--retro-heading);
 	}
 </style>

@@ -1,24 +1,29 @@
 ---
 /**
  * 模块用途：
- *   站点首页（/）：极客复古控制台风格主页面。
- *   组合“个人名片面板 + 精选作品卡片区（Featured Projects）+ 最新日志摘要区”，
- *   仅负责页面编排与数据装配，排序与统计逻辑委托给 `src/utils/` 纯业务服务。
+ *   站点首页（/）：Windows 95 / 98 桌面操作系统主入口。
+ *   挂载 5 个大分类桌面窗口（`~/home`、`~/projects`、`~/blog`、`~/timeline`、`~/about`），
+ *   初始仅默认打开 `~/whoami`，其余大窗口通过双击左侧桌面图标或点击快捷按钮在当前桌面打开，
+ *   所有小分类与子视图均在对应大窗口内部切换，不触发整页刷新。
  *
  * 使用方法：
- *   由 Astro 文件路由自动映射为站点首页 `/`。
+ *   由 Astro 文件路由映射为站点首页 `/`。
  */
 
 import { getCollection } from 'astro:content';
+import AboutPanel from '../components/AboutPanel.astro';
+import BlogExplorer from '../components/BlogExplorer.astro';
 import FormattedDate from '../components/FormattedDate.astro';
-import ProjectCard from '../components/ProjectCard.astro';
+import ProjectsPanel, { type ProjectCategoryGroup } from '../components/ProjectsPanel.vue';
+import TimelinePanel from '../components/TimelinePanel.astro';
 import WindowCard from '../components/WindowCard.astro';
 import { PROFILE, SITE_DESCRIPTION, SITE_TITLE, SOCIAL_LINKS } from '../consts';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { resolveCategory, sortPostsByDate, toCategorySlug } from '../utils/blogService';
+import { resolveCategory, sortPostsByDate } from '../utils/blogService';
 import { withBase } from '../utils/paths';
-import { getFeaturedProjects } from '../utils/projectService';
+import { groupProjectsByType } from '../utils/projectService';
 import { estimateReadingTime } from '../utils/readingTime';
+import { buildTimelineGroups } from '../utils/timelineService';
 
 const allPosts = sortPostsByDate(await getCollection('blog'));
 const latestPosts = allPosts.slice(0, 4).map((post) => {
@@ -30,20 +35,45 @@ const latestPosts = allPosts.slice(0, 4).map((post) => {
 		description: post.data.description,
 		pubDate: post.data.pubDate,
 		category,
-		categoryHref: withBase(`/blog/categories/${toCategorySlug(category)}/`),
 		readingLabel: reading.label,
-		href: withBase(`/blog/${post.id}/`),
 	};
 });
 
 const allProjects = await getCollection('projects');
-const featuredProjects = getFeaturedProjects(allProjects, 4);
+const projectGroups: ProjectCategoryGroup[] = groupProjectsByType(allProjects).map((group) => ({
+	type: group.meta.type,
+	title: group.meta.title,
+	description: group.meta.description,
+	items: group.items.map((p) => ({
+		id: p.id,
+		title: p.data.title,
+		summary: p.data.summary,
+		status: p.data.status,
+		stack: p.data.stack,
+		demoUrl: p.data.demoUrl,
+		repoUrl: p.data.repoUrl,
+		notes: p.data.notes,
+	})),
+}));
+
+const timelineGroups = buildTimelineGroups({
+	posts: allPosts,
+	projects: allProjects,
+	resolveUrl: withBase,
+});
+const totalTimelineEntries = timelineGroups.reduce((sum, group) => sum + group.items.length, 0);
 ---
 
 <BaseLayout title={`个人博客 | ${SITE_TITLE}`} description={SITE_DESCRIPTION}>
 	<div class="console-stack">
-		<!-- 1. 个人名片面板 -->
-		<WindowCard title={`~/whoami — ${PROFILE.handle}`} status={PROFILE.status}>
+		<!-- 1. ~/home 主控制台窗口（页面初始唯一默认打开） -->
+		<WindowCard
+			title={`~/whoami — ${PROFILE.handle}`}
+			status={PROFILE.status}
+			windowId="win-whoami"
+			taskLabel="~/home"
+			defaultOpen={true}
+		>
 			<div class="profile-grid">
 				<div class="profile-main">
 					<p class="prompt-line">
@@ -66,8 +96,27 @@ const featuredProjects = getFeaturedProjects(allProjects, 4);
 					</ul>
 
 					<div class="profile-actions">
-						<a class="retro-btn" href={withBase('/projects')}>浏览全部作品 →</a>
-						<a class="retro-btn" href={withBase('/blog')}>阅读技术日志 →</a>
+						<a
+							class="retro-btn"
+							href={withBase('/projects')}
+							data-open-window="win-projects"
+						>
+							打开作品集 →
+						</a>
+						<a
+							class="retro-btn"
+							href={withBase('/blog')}
+							data-open-window="win-blog"
+						>
+							打开技术日志 →
+						</a>
+						<a
+							class="retro-btn"
+							href={withBase('/timeline')}
+							data-open-window="win-timeline"
+						>
+							查看时间轴 →
+						</a>
 						{
 							SOCIAL_LINKS.find((link) => link.icon === 'github') && (
 								<a
@@ -107,60 +156,95 @@ const featuredProjects = getFeaturedProjects(allProjects, 4);
 					</div>
 				</aside>
 			</div>
-		</WindowCard>
 
-		<!-- 2. 精选作品卡片区 -->
-		<WindowCard
-			title="~/projects/featured.dir"
-			status={`${featuredProjects.length} FEATURED`}
-		>
-			<a slot="header-actions" class="header-link" href={withBase('/projects')}>
-				ls -a ~/projects →
-			</a>
-
-			<div class="projects-grid">
-				{
-					featuredProjects.map((project) => (
-						<ProjectCard
-							title={project.data.title}
-							summary={project.data.summary}
-							status={project.data.status}
-							stack={project.data.stack}
-							demoUrl={project.data.demoUrl}
-							repoUrl={project.data.repoUrl}
-						/>
-					))
-				}
+			<div class="home-quick-logs">
+				<div class="quick-logs-head">
+					<span class="quick-logs-title">RECENT_LOGS (点击直达阅读)</span>
+					<button
+						type="button"
+						class="quick-open-link"
+						data-open-window="win-blog"
+					>
+						全部文章 →
+					</button>
+				</div>
+				<ul class="quick-logs-list">
+					{
+						latestPosts.map((post) => (
+							<li class="quick-log-item">
+								<span class="quick-log-date">
+									<FormattedDate date={post.pubDate} />
+								</span>
+								<span class="retro-tag retro-tag--accent">#{post.category}</span>
+								<button
+									type="button"
+									class="quick-log-btn"
+									data-open-blog-post={post.id}
+								>
+									{post.title}
+								</button>
+								<span class="quick-log-reading">{post.readingLabel}</span>
+							</li>
+						))
+					}
+				</ul>
 			</div>
 		</WindowCard>
 
-		<!-- 3. 最新日志摘要区 -->
-		<WindowCard title="~/blog/latest.log" status={`TOP ${latestPosts.length}`}>
-			<a slot="header-actions" class="header-link" href={withBase('/blog')}>
-				cd ~/blog →
-			</a>
+		<!-- 2. ~/projects 作品与实验归档大窗口（内部 Tab 切换小分类） -->
+		<WindowCard
+			title="~/projects — 作品与实验归档"
+			status={`${allProjects.length} ITEMS`}
+			windowId="win-projects"
+			taskLabel="~/projects"
+			defaultOpen={false}
+		>
+			<ProjectsPanel
+				client:load
+				groups={projectGroups}
+				totalCount={allProjects.length}
+			/>
+		</WindowCard>
 
-			<ul class="latest-list">
-				{
-					latestPosts.map((post) => (
-						<li class="log-entry">
-							<div class="log-meta">
-								<span class="log-date">
-									<FormattedDate date={post.pubDate} />
-								</span>
-								<a class="retro-tag retro-tag--accent" href={post.categoryHref}>
-									#{post.category}
-								</a>
-								<span class="log-reading">{post.readingLabel}</span>
-							</div>
-							<h3 class="log-title">
-								<a href={post.href}>{post.title}</a>
-							</h3>
-							<p class="log-desc">{post.description}</p>
-						</li>
-					))
-				}
-			</ul>
+		<!-- 3. ~/blog 博客与折腾日志大窗口（列表筛选 + 内嵌阅读器） -->
+		<WindowCard
+			title="~/blog — 博客与折腾日志"
+			status={`${allPosts.length} POSTS`}
+			windowId="win-blog"
+			taskLabel="~/blog"
+			defaultOpen={false}
+		>
+			<BlogExplorer posts={allPosts} />
+		</WindowCard>
+
+		<!-- 4. ~/timeline 时间轴归档大窗口（所有月份统一收进大窗口内） -->
+		<WindowCard
+			title="~/timeline.log — 时间轴归档"
+			status={`${totalTimelineEntries} EVENTS`}
+			windowId="win-timeline"
+			taskLabel="~/timeline"
+			defaultOpen={false}
+		>
+			<TimelinePanel
+				groups={timelineGroups}
+				totalEntries={totalTimelineEntries}
+				inDesktopShell={true}
+			/>
+		</WindowCard>
+
+		<!-- 5. ~/about 关于与站点信息大窗口 -->
+		<WindowCard
+			title="~/about.txt — 关于与联系"
+			status={PROFILE.status}
+			windowId="win-about"
+			taskLabel="~/about"
+			defaultOpen={false}
+		>
+			<AboutPanel
+				siteTitle={SITE_TITLE}
+				profile={PROFILE}
+				socialLinks={SOCIAL_LINKS}
+			/>
 		</WindowCard>
 	</div>
 </BaseLayout>
@@ -169,13 +253,13 @@ const featuredProjects = getFeaturedProjects(allProjects, 4);
 	.console-stack {
 		display: flex;
 		flex-direction: column;
-		gap: 1.5rem;
+		gap: 1.15rem;
 	}
 
 	.profile-grid {
 		display: grid;
-		grid-template-columns: minmax(0, 1fr) 250px;
-		gap: 1.5rem;
+		grid-template-columns: minmax(0, 1fr) 240px;
+		gap: 1.25rem;
 		align-items: start;
 	}
 
@@ -192,23 +276,23 @@ const featuredProjects = getFeaturedProjects(allProjects, 4);
 	}
 
 	.hero-title {
-		margin: 0 0 0.55rem;
+		margin: 0 0 0.5rem;
 	}
 
 	.hero-tagline {
-		margin: 0 0 1rem;
-		font-size: 1rem;
+		margin: 0 0 0.9rem;
+		font-size: 0.96rem;
 		color: var(--retro-text);
 	}
 
 	.focus-list {
 		list-style: none;
-		margin: 0 0 1.25rem;
+		margin: 0 0 1.1rem;
 		padding: 0;
 		display: flex;
 		flex-direction: column;
-		gap: 0.45rem;
-		font-size: 0.93rem;
+		gap: 0.42rem;
+		font-size: 0.9rem;
 		color: var(--retro-muted);
 	}
 
@@ -226,29 +310,32 @@ const featuredProjects = getFeaturedProjects(allProjects, 4);
 	.profile-actions {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 0.65rem;
+		gap: 0.55rem;
 	}
 
 	.profile-side {
 		display: flex;
 		flex-direction: column;
-		gap: 0.9rem;
+		gap: 0.8rem;
 	}
 
 	.stat-box,
 	.stack-panel {
-		padding: 0.85rem;
-		background: var(--retro-panel-alt);
-		border: 1px solid var(--retro-border);
-		border-radius: var(--retro-radius);
+		padding: 0.78rem;
+		background: var(--win-field);
+		border: 1px solid;
+		border-color: var(--win-dark) var(--win-light) var(--win-light) var(--win-dark);
+		box-shadow:
+			inset 1px 1px 0 var(--win-shadow),
+			inset -1px -1px 0 var(--win-highlight);
 	}
 
 	.stat-box {
 		display: flex;
 		flex-direction: column;
-		gap: 0.45rem;
+		gap: 0.4rem;
 		font-family: var(--font-mono);
-		font-size: 0.8rem;
+		font-size: 0.78rem;
 	}
 
 	.stat-row {
@@ -263,13 +350,13 @@ const featuredProjects = getFeaturedProjects(allProjects, 4);
 
 	.stat-val {
 		color: var(--retro-signal);
-		font-weight: 600;
+		font-weight: 700;
 	}
 
 	.stack-heading {
-		margin-bottom: 0.55rem;
+		margin-bottom: 0.5rem;
 		font-family: var(--font-mono);
-		font-size: 0.76rem;
+		font-size: 0.74rem;
 		color: var(--retro-muted);
 	}
 
@@ -282,71 +369,87 @@ const featuredProjects = getFeaturedProjects(allProjects, 4);
 		padding: 0;
 	}
 
-	.header-link {
-		color: var(--retro-accent);
-		text-decoration: none;
+	.home-quick-logs {
+		margin-top: 1.15rem;
+		padding: 0.8rem 0.9rem;
+		background: var(--win-field);
+		border: 1px solid;
+		border-color: var(--win-dark) var(--win-light) var(--win-light) var(--win-dark);
+		box-shadow:
+			inset 1px 1px 0 var(--win-shadow),
+			inset -1px -1px 0 var(--win-highlight);
 	}
 
-	.header-link:hover {
+	.quick-logs-head {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.5rem;
+		margin-bottom: 0.55rem;
+		padding-bottom: 0.35rem;
+		border-bottom: 1px dashed var(--retro-border);
+	}
+
+	.quick-logs-title {
+		font-family: var(--font-mono);
+		font-size: 0.76rem;
+		color: var(--retro-signal);
+		font-weight: 700;
+	}
+
+	.quick-open-link {
+		border: none;
+		background: transparent;
+		padding: 0;
+		font-family: var(--font-mono);
+		font-size: 0.76rem;
+		color: var(--retro-accent);
+		cursor: pointer;
+	}
+
+	.quick-open-link:hover {
 		text-decoration: underline;
 	}
 
-	.projects-grid {
-		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-		gap: 1rem;
-	}
-
-	.latest-list {
+	.quick-logs-list {
 		list-style: none;
 		margin: 0;
 		padding: 0;
 		display: flex;
 		flex-direction: column;
-		gap: 0.9rem;
+		gap: 0.42rem;
 	}
 
-	.log-entry {
-		padding: 0.85rem 1rem;
-		background: var(--retro-panel-alt);
-		border: 1px solid var(--retro-border);
-		border-radius: var(--retro-radius);
-		transition: border-color 0.15s ease;
-	}
-
-	.log-entry:hover {
-		border-color: var(--retro-accent);
-	}
-
-	.log-meta {
+	.quick-log-item {
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
-		gap: 0.55rem;
-		margin-bottom: 0.4rem;
+		gap: 0.45rem;
+		font-size: 0.86rem;
+	}
+
+	.quick-log-date,
+	.quick-log-reading {
 		font-family: var(--font-mono);
-		font-size: 0.78rem;
+		font-size: 0.74rem;
 		color: var(--retro-muted);
 	}
 
-	.log-title {
-		margin: 0 0 0.3rem;
-		font-size: 1.05rem;
-	}
-
-	.log-title a {
+	.quick-log-btn {
+		border: none;
+		background: transparent;
+		padding: 0;
+		font-family: var(--font-mono);
+		font-size: 0.86rem;
+		font-weight: 700;
 		color: var(--retro-heading);
-		text-decoration: none;
+		text-align: left;
+		cursor: pointer;
 	}
 
-	.log-title a:hover {
+	.quick-log-btn:hover {
 		color: var(--retro-accent);
-	}
-
-	.log-desc {
-		margin: 0;
-		font-size: 0.92rem;
-		color: var(--retro-muted);
+		text-decoration: underline;
 	}
 
 	@media (max-width: 800px) {

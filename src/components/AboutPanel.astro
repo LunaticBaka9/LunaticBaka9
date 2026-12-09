@@ -1,0 +1,150 @@
+---
+/**
+ * 模块用途：
+ *   关于我与站点信息面板组件（AboutPanel），统一用于首页 `~/about` 大窗口与 `/about` 独立页面。
+ *   展示个人简介、当前折腾方向、常用技术栈、外部社交链接与版权信息。
+ *
+ * 使用方法：
+ *   <AboutPanel siteTitle={SITE_TITLE} profile={PROFILE} socialLinks={SOCIAL_LINKS} />
+ */
+
+import type { ProfileConfig, SocialLink } from '../consts';
+import { withBase } from '../utils/paths';
+
+export interface Props {
+	siteTitle: string;
+	profile: ProfileConfig;
+	socialLinks: readonly SocialLink[];
+}
+
+const { siteTitle, profile, socialLinks } = Astro.props;
+const currentYear = new Date().getFullYear();
+---
+
+<div class="about-panel">
+	<div class="about-hero">
+		<h2 class="about-heading">关于 {siteTitle}</h2>
+		<p class="about-tagline">{profile.tagline}</p>
+	</div>
+
+	<section class="about-box">
+		<h3 class="box-title">当前折腾方向</h3>
+		<ul class="focus-list">
+			{
+				profile.focusAreas.map((area) => (
+					<li>
+						<span class="bullet" aria-hidden="true">
+							&gt;
+						</span>
+						<span>{area}</span>
+					</li>
+				))
+			}
+		</ul>
+	</section>
+
+	<section class="about-box">
+		<h3 class="box-title">常用技术栈</h3>
+		<ul class="stack-tags">
+			{profile.stack.map((tech) => <li class="retro-tag">{tech}</li>)}
+		</ul>
+	</section>
+
+	<section class="about-box">
+		<h3 class="box-title">找到我 &amp; 订阅</h3>
+		<div class="links">
+			{
+				socialLinks.map((link) => (
+					<a class="retro-btn" href={link.href} target="_blank" rel="noopener noreferrer">
+						{link.name} ↗
+					</a>
+				))
+			}
+			<a class="retro-btn" href={withBase('/rss.xml')} target="_blank" rel="noopener noreferrer">
+				RSS 订阅 ↗
+			</a>
+		</div>
+	</section>
+
+	<p class="about-copyright">
+		&copy; {currentYear} {siteTitle} · Built with Astro &amp; Win95/98 Desktop Shell
+	</p>
+</div>
+
+<style>
+	.about-panel {
+		display: flex;
+		flex-direction: column;
+		gap: 0.95rem;
+	}
+
+	.about-heading {
+		margin: 0 0 0.35rem;
+		font-size: 1.32rem;
+	}
+
+	.about-tagline {
+		margin: 0;
+		color: var(--retro-text);
+	}
+
+	.about-box {
+		padding: 0.85rem 1rem;
+		background: var(--win-field);
+		border: 1px solid;
+		border-color: var(--win-dark) var(--win-light) var(--win-light) var(--win-dark);
+		box-shadow:
+			inset 1px 1px 0 var(--win-shadow),
+			inset -1px -1px 0 var(--win-highlight);
+	}
+
+	.box-title {
+		margin: 0 0 0.6rem;
+		font-size: 0.96rem;
+		color: var(--retro-signal);
+	}
+
+	.focus-list {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		display: flex;
+		flex-direction: column;
+		gap: 0.45rem;
+		font-size: 0.92rem;
+		color: var(--retro-text);
+	}
+
+	.focus-list li {
+		display: flex;
+		gap: 0.45rem;
+	}
+
+	.bullet {
+		font-family: var(--font-mono);
+		color: var(--retro-accent);
+		flex-shrink: 0;
+	}
+
+	.stack-tags {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.4rem;
+		list-style: none;
+		margin: 0;
+		padding: 0;
+	}
+
+	.links {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.55rem;
+	}
+
+	.about-copyright {
+		margin: 0;
+		font-family: var(--font-mono);
+		font-size: 0.76rem;
+		color: var(--retro-muted);
+	}
+</style>

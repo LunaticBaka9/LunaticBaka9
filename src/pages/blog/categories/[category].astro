@@ -141,14 +141,17 @@ const { categoryName, categories, posts } = Astro.props;
 
 	.post-item {
 		padding: 0.9rem 1rem;
-		background: var(--retro-panel-alt);
-		border: 1px solid var(--retro-border);
-		border-radius: var(--retro-radius);
-		transition: border-color 0.15s ease;
+		background: var(--win-field);
+		border: 1px solid;
+		border-color: var(--win-dark) var(--win-light) var(--win-light) var(--win-dark);
+		box-shadow:
+			inset 1px 1px 0 var(--win-shadow),
+			inset -1px -1px 0 var(--win-highlight);
+		border-radius: 0;
 	}
 
 	.post-item:hover {
-		border-color: var(--retro-accent);
+		background: var(--retro-panel-alt);
 	}
 
 	.post-meta {
