@@ -17,6 +17,11 @@
                     if (stored && validThemes.indexOf(stored) !== -1) {
                         theme = stored;
                     }
+                    if (window.localStorage.getItem("system-sounds-muted") === "1") {
+                        document.documentElement.setAttribute("data-sound-muted", "1");
+                    } else {
+                        document.documentElement.removeAttribute("data-sound-muted");
+                    }
                 } catch (e) {
                     theme = "light";
                 }

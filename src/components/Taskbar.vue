@@ -43,6 +43,7 @@ const emit = defineEmits<{
 	arrange: [];
 	'toggle-theme': [];
 	'select-theme': [theme: ThemeId];
+	'toggle-sound': [];
 }>();
 
 const startOpen = ref(false);
@@ -248,10 +249,11 @@ onBeforeUnmount(() => {
 					data-sound-toggle
 					:aria-pressed="soundMuted"
 					:aria-label="soundMuted ? '打开系统音效' : '关闭系统音效'"
-					:title="soundMuted ? '系统音效：关' : '系统音效：开'"
+					:title="soundMuted ? '系统音效：关（点击开启）' : '系统音效：开（点击静音）'"
+					@click="emit('toggle-sound')"
 				>
-					<span class="tray-sound-on" aria-hidden="true">🔊</span>
-					<span class="tray-sound-off" aria-hidden="true">🔇</span>
+					<span v-if="!soundMuted" aria-hidden="true">🔊</span>
+					<span v-else aria-hidden="true">🔇</span>
 				</button>
 
 				<span class="tray-clock" aria-label="当前时间">{{ clockText }}</span>
@@ -485,18 +487,6 @@ onBeforeUnmount(() => {
 		inset 1px 1px 0 var(--win-shadow),
 		inset -1px -1px 0 var(--win-highlight);
 	transform: translate(1px, 1px);
-}
-
-.tray-sound-off {
-	display: none;
-}
-
-:global(html[data-sound-muted='1']) .tray-sound-on {
-	display: none;
-}
-
-:global(html[data-sound-muted='1']) .tray-sound-off {
-	display: inline;
 }
 
 .tray-clock {

@@ -72,17 +72,29 @@ export function createSystemSoundEngine(deps: SystemSoundEngineDeps): SystemSoun
 	const playBuffer = (buffer: AudioBuffer, voiceGain: number) => {
 		const ctx = getContext();
 		if (!ctx || !master) return;
-		const source = ctx.createBufferSource();
-		const gain = ctx.createGain();
-		source.buffer = buffer;
-		gain.gain.value = voiceGain;
-		source.connect(gain);
-		gain.connect(master);
-		source.start(0);
-		source.onended = () => {
-			source.disconnect();
-			gain.disconnect();
+		const trigger = () => {
+			const source = ctx.createBufferSource();
+			const gain = ctx.createGain();
+			source.buffer = buffer;
+			gain.gain.value = voiceGain;
+			source.connect(gain);
+			gain.connect(master!);
+			source.start(0);
+			source.onended = () => {
+				source.disconnect();
+				gain.disconnect();
+			};
 		};
+		if (ctx.state === 'suspended') {
+			void ctx
+				.resume()
+				.then(trigger)
+				.catch(() => {
+					// 自动播放受限或恢复失败时保持静默
+				});
+			return;
+		}
+		trigger();
 	};
 
 	/** 无法解码进 AudioBuffer 时，克隆 click.wav 并把 currentTime 归零。 */
@@ -117,7 +129,7 @@ export function createSystemSoundEngine(deps: SystemSoundEngineDeps): SystemSoun
 			const buffer = await ctx.decodeAudioData(bytes.slice(0));
 			state = { status: 'ready', buffer, gain: gainForBuffer(buffer) };
 		} catch {
-			state = { status: 'failed' };
+			state = { status: 'html', url: deps.url };
 		}
 	};
 

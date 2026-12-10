@@ -267,6 +267,12 @@ function handleSelectTheme(themeId: ThemeId) {
 	currentTheme.value = applyTheme(document.documentElement, themeId, safeLocalStorage());
 }
 
+function handleToggleSound() {
+	if (soundsHandle) {
+		soundMuted.value = soundsHandle.toggleMuted();
+	}
+}
+
 // --------------------------------------------------------------------------
 // 桌面端窗口拖拽与边缘/右下角缩放交互
 // --------------------------------------------------------------------------
@@ -468,6 +474,9 @@ onMounted(() => {
 
 	soundsHandle = initSystemSounds({
 		storage: safeLocalStorage() ?? fallbackStorage,
+		onMutedChange: (muted) => {
+			soundMuted.value = muted;
+		},
 	});
 
 	window.addEventListener('pointermove', handleWindowPointerMove);
@@ -640,6 +649,7 @@ onBeforeUnmount(() => {
 			@arrange="arrangeWindows"
 			@toggle-theme="handleToggleTheme"
 			@select-theme="handleSelectTheme"
+			@toggle-sound="handleToggleSound"
 		/>
 	</div>
 </template>
