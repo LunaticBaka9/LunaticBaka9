@@ -1,39 +1,31 @@
 <!doctype html>
 <html lang="zh-CN">
-	<head>
-		<meta charset="utf-8" />
-		<meta name="viewport" content="width=device-width,initial-scale=1" />
-		<title>LunaticBaka9 | Win98 Desktop OS</title>
-		<meta
-			name="description"
-			content="LunaticBaka9 的极客复古作品集与技术博客 —— 记录网页小游戏机制、Linux 桌面折腾与系统开发实践。"
-		/>
-		<link rel="icon" type="image/svg+xml" href="%BASE_URL%favicon.svg" />
-		<link rel="icon" href="%BASE_URL%favicon.ico" />
-		<link
-			rel="alternate"
-			type="application/rss+xml"
-			title="LunaticBaka9"
-			href="%BASE_URL%rss.xml"
-		/>
-		<script>
-			(function () {
-				var validThemes = ['light', 'night', 'winxp', 'win7'];
-				var theme = 'light';
-				try {
-					var stored = window.localStorage.getItem('theme');
-					if (stored && validThemes.indexOf(stored) !== -1) {
-						theme = stored;
-					}
-				} catch (e) {
-					theme = 'light';
-				}
-				document.documentElement.setAttribute('data-theme', theme);
-			})();
-		</script>
-	</head>
-	<body>
-		<div id="app"></div>
-		<script type="module" src="/src/main.ts"></script>
-	</body>
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width,initial-scale=1" />
+        <title>LunaticBaka9 | Win98 Desktop OS</title>
+        <meta
+            name="description"
+            content="LunaticBaka9 的极客复古作品集与技术博客 —— 记录网页小游戏机制、Linux 桌面折腾与系统开发实践。" />
+        <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+        <script>
+            (function () {
+                var validThemes = ["light", "night", "winxp", "win7"];
+                var theme = "light";
+                try {
+                    var stored = window.localStorage.getItem("theme");
+                    if (stored && validThemes.indexOf(stored) !== -1) {
+                        theme = stored;
+                    }
+                } catch (e) {
+                    theme = "light";
+                }
+                document.documentElement.setAttribute("data-theme", theme);
+            })();
+        </script>
+    </head>
+    <body>
+        <div id="app"></div>
+        <script type="module" src="/src/main.ts"></script>
+    </body>
 </html>
