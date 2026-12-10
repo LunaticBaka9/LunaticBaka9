@@ -1,11 +1,11 @@
 <!--
   模块用途：
-    作品与实验归档大窗口内部面板组件（Vue 3 SFC）。
-    将“可玩 Demo / 网页应用”、“系统与工具折腾”、“实验性小玩意”等小分类收进同一大窗口内，
-    通过窗口内分类 Tab 即时切换查看，不弹出独立子窗口，也不触发整页刷新。
+    `~/projects` 作品与实验归档大窗口内部面板组件（老派 BBS / phpBB / Discuz! 版块与帖子行风格）。
+    顶部显示论坛版块公告条与分类切换标签；每个小分类以鲜明版块横幅条作为分区头，
+    内部项目以“编号/状态徽章 + 标题/简介/标签 + 右侧操作按钮”的紧凑帖子列表行对齐呈现。
 
   使用方法：
-    <ProjectsPanel client:load groups={groupedData} totalCount={allProjects.length} />
+    <ProjectsPanel :groups="projectGroups" :total-count="projects.length" />
 -->
 <script setup lang="ts">
 import { computed, ref } from 'vue';
@@ -42,24 +42,44 @@ const STATUS_LABELS: Record<ProjectCardItem['status'], string> = {
 	archived: 'ARCHIVED',
 };
 
+const TYPE_PREFIX: Record<string, string> = {
+	'game-web': '[DEMO]',
+	'system-tool': '[SYS]',
+	experiment: '[EXP]',
+};
+
 const visibleGroups = computed(() => {
 	if (activeTab.value === ALL_TAB) {
 		return props.groups;
 	}
 	return props.groups.filter((g) => g.type === activeTab.value);
 });
+
+const activeTabLabel = computed(() => {
+	if (activeTab.value === ALL_TAB) return '全部版块';
+	return props.groups.find((g) => g.type === activeTab.value)?.title ?? '全部版块';
+});
+
+function formatIndex(idx: number): string {
+	return `#${String(idx + 1).padStart(2, '0')}`;
+}
 </script>
 
 <template>
 	<div class="projects-panel">
-		<div class="panel-intro">
-			<h2 class="panel-heading">作品与实验归档</h2>
-			<p class="panel-desc">
-				按形态划分为可玩原型、系统折腾与小型实验三类。通过下方分类标签在同一窗口内切换查看。
-			</p>
+		<!-- 论坛版块公告/状态细条 -->
+		<div class="bbs-notice-bar" role="status">
+			<div>
+				<span class="bbs-notice-tag">版块公告</span>
+				<span>当前版块：<strong>{{ activeTabLabel }}</strong> · 切换标签不刷新桌面</span>
+			</div>
+			<span class="bbs-notice-meta">
+				主题: {{ totalCount }} · 版块: {{ groups.length }}
+			</span>
 		</div>
 
-		<div class="sub-tabs" role="tablist" aria-label="作品小分类切换">
+		<!-- 分类筛选标签条 -->
+		<div class="sub-tabs" role="tablist" aria-label="作品版块筛选">
 			<button
 				type="button"
 				role="tab"
@@ -67,7 +87,7 @@ const visibleGroups = computed(() => {
 				:class="['tab-btn', { 'tab-btn--active': activeTab === ALL_TAB }]"
 				@click="activeTab = ALL_TAB"
 			>
-				<span>全部</span>
+				<span>[全部]</span>
 				<span class="tab-count">{{ totalCount }}</span>
 			</button>
 
@@ -85,56 +105,76 @@ const visibleGroups = computed(() => {
 			</button>
 		</div>
 
+		<!-- 版块列表 -->
 		<div class="groups-stack">
-			<section v-for="group in visibleGroups" :key="group.type" class="group-section">
-				<header class="group-header">
-					<h3 class="group-title">{{ group.title }}</h3>
-					<p class="group-desc">{{ group.description }}</p>
+			<section v-for="group in visibleGroups" :key="group.type" class="bbs-board">
+				<header class="bbs-cat-banner">
+					<div class="bbs-cat-left">
+						<h3 class="bbs-cat-title">■ {{ group.title }}</h3>
+						<p class="bbs-cat-desc">— {{ group.description }}</p>
+					</div>
+					<span class="bbs-cat-count">主题: {{ group.items.length }}</span>
 				</header>
 
-				<div class="cards-grid">
-					<article v-for="project in group.items" :key="project.id" class="project-card">
-						<header class="project-header">
-							<h4 class="project-title">{{ project.title }}</h4>
+				<div class="bbs-col-head" aria-hidden="true">
+					<span>编号 / 状态</span>
+					<span>项目主题与技术栈</span>
+					<span>操作入口</span>
+				</div>
+
+				<ul class="bbs-thread-list">
+					<li
+						v-for="(project, idx) in group.items"
+						:key="project.id"
+						class="bbs-thread-row"
+					>
+						<div class="bbs-col-badge">
+							<span class="bbs-row-num">
+								{{ formatIndex(idx) }} {{ TYPE_PREFIX[group.type] ?? '[MOD]' }}
+							</span>
 							<span :class="['status-badge', `status-badge--${project.status}`]">
 								{{ STATUS_LABELS[project.status] }}
 							</span>
-						</header>
+						</div>
 
-						<p class="project-summary">{{ project.summary }}</p>
+						<div class="bbs-col-topic">
+							<h4 class="bbs-topic-title">{{ project.title }}</h4>
+							<p class="bbs-topic-summary">{{ project.summary }}</p>
+							<p v-if="project.notes" class="bbs-post-quote">
+								&gt; {{ project.notes }}
+							</p>
+							<ul v-if="project.stack.length > 0" class="bbs-chips" aria-label="技术栈">
+								<li v-for="tech in project.stack" :key="tech" class="bbs-chip">
+									{{ tech }}
+								</li>
+							</ul>
+						</div>
 
-						<p v-if="project.notes" class="project-notes">
-							<span class="notes-prefix">&gt;</span> {{ project.notes }}
-						</p>
-
-						<ul v-if="project.stack.length > 0" class="stack-list" aria-label="技术栈">
-							<li v-for="tech in project.stack" :key="tech" class="retro-tag">
-								{{ tech }}
-							</li>
-						</ul>
-
-						<footer v-if="project.demoUrl || project.repoUrl" class="project-links">
+						<div class="bbs-col-actions">
 							<a
 								v-if="project.demoUrl"
-								class="retro-btn"
+								class="retro-btn bbs-btn-sm"
 								:href="project.demoUrl"
 								target="_blank"
 								rel="noopener noreferrer"
 							>
-								▶ Play ↗
+								▶ Play
 							</a>
 							<a
 								v-if="project.repoUrl"
-								class="retro-btn"
+								class="retro-btn bbs-btn-sm"
 								:href="project.repoUrl"
 								target="_blank"
 								rel="noopener noreferrer"
 							>
-								&lt;/&gt; 源码 ↗
+								&lt;/&gt; 源码
 							</a>
-						</footer>
-					</article>
-				</div>
+							<span v-if="!project.demoUrl && !project.repoUrl" class="no-link-hint">
+								[本地归档]
+							</span>
+						</div>
+					</li>
+				</ul>
 			</section>
 		</div>
 	</div>
@@ -144,36 +184,24 @@ const visibleGroups = computed(() => {
 .projects-panel {
 	display: flex;
 	flex-direction: column;
-	gap: 1rem;
-}
-
-.panel-heading {
-	margin: 0 0 0.35rem;
-	font-size: 1.28rem;
-}
-
-.panel-desc {
-	margin: 0;
-	font-size: 0.92rem;
-	color: var(--retro-muted);
+	gap: 0.75rem;
+	min-width: 0;
+	max-width: 100%;
 }
 
 .sub-tabs {
 	display: flex;
 	flex-wrap: wrap;
-	gap: 0.45rem;
-	padding-bottom: 0.75rem;
-	border-bottom: 1px solid var(--win-shadow);
-	box-shadow: 0 1px 0 var(--win-highlight);
+	gap: 0.4rem;
 }
 
 .tab-btn {
 	display: inline-flex;
 	align-items: center;
-	gap: 0.4rem;
-	padding: 0.3rem 0.65rem;
+	gap: 0.35rem;
+	padding: 0.28rem 0.6rem;
 	font-family: var(--font-mono);
-	font-size: 0.8rem;
+	font-size: 0.78rem;
 	color: var(--retro-heading);
 	background: var(--win-face);
 	border: 1px solid;
@@ -181,7 +209,6 @@ const visibleGroups = computed(() => {
 	box-shadow:
 		inset 1px 1px 0 var(--win-highlight),
 		inset -1px -1px 0 var(--win-shadow);
-	border-radius: 0;
 	cursor: pointer;
 }
 
@@ -206,84 +233,23 @@ const visibleGroups = computed(() => {
 }
 
 .tab-count {
-	font-size: 0.72rem;
+	font-size: 0.7rem;
 	color: var(--retro-muted);
 }
 
 .groups-stack {
 	display: flex;
 	flex-direction: column;
-	gap: 1.25rem;
-}
-
-.group-section {
-	padding: 0.85rem 0.95rem;
-	background: var(--win-field);
-	border: 1px solid;
-	border-color: var(--win-dark) var(--win-light) var(--win-light) var(--win-dark);
-	box-shadow:
-		inset 1px 1px 0 var(--win-shadow),
-		inset -1px -1px 0 var(--win-highlight);
-}
-
-.group-header {
-	margin-bottom: 0.85rem;
-}
-
-.group-title {
-	margin: 0 0 0.2rem;
-	font-size: 1.05rem;
-	color: var(--retro-signal);
-}
-
-.group-desc {
-	margin: 0;
-	font-size: 0.86rem;
-	color: var(--retro-muted);
-}
-
-.cards-grid {
-	display: grid;
-	grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-	gap: 0.9rem;
-}
-
-.project-card {
-	display: flex;
-	flex-direction: column;
-	gap: 0.65rem;
-	padding: 0.9rem 1rem;
-	background: var(--retro-panel-alt);
-	border: 1px solid;
-	border-color: var(--win-light) var(--win-dark) var(--win-dark) var(--win-light);
-	box-shadow:
-		inset 1px 1px 0 var(--win-highlight),
-		inset -1px -1px 0 var(--win-shadow);
-}
-
-.project-card:hover {
-	background: var(--win-face-hover);
-}
-
-.project-header {
-	display: flex;
-	align-items: flex-start;
-	justify-content: space-between;
-	gap: 0.65rem;
-}
-
-.project-title {
-	margin: 0;
-	font-size: 1rem;
-	color: var(--retro-heading);
+	gap: 0.95rem;
 }
 
 .status-badge {
-	flex-shrink: 0;
-	padding: 0.1rem 0.42rem;
+	display: inline-block;
+	padding: 0.08rem 0.38rem;
 	font-family: var(--font-mono);
-	font-size: 0.7rem;
-	background: var(--win-field);
+	font-size: 0.68rem;
+	font-weight: 700;
+	background: var(--win-face);
 	border: 1px solid;
 	border-color: var(--win-dark) var(--win-light) var(--win-light) var(--win-dark);
 	color: var(--retro-muted);
@@ -297,43 +263,9 @@ const visibleGroups = computed(() => {
 	color: var(--retro-warn);
 }
 
-.project-summary {
-	margin: 0;
-	font-size: 0.9rem;
-	line-height: 1.6;
-	color: var(--retro-text);
-}
-
-.project-notes {
-	margin: 0;
-	padding: 0.5rem 0.68rem;
-	font-size: 0.82rem;
-	line-height: 1.55;
-	color: var(--retro-muted);
-	background: var(--win-field);
-	border-left: 2px solid var(--retro-accent);
-}
-
-.notes-prefix {
+.no-link-hint {
 	font-family: var(--font-mono);
-	color: var(--retro-accent);
-	margin-right: 0.25rem;
-}
-
-.stack-list {
-	display: flex;
-	flex-wrap: wrap;
-	gap: 0.35rem;
-	list-style: none;
-	margin: 0;
-	padding: 0;
-}
-
-.project-links {
-	display: flex;
-	flex-wrap: wrap;
-	gap: 0.55rem;
-	margin-top: auto;
-	padding-top: 0.25rem;
+	font-size: 0.72rem;
+	color: var(--retro-muted);
 }
 </style>

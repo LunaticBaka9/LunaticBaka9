@@ -4,7 +4,7 @@
  *   - 默认（light）：Win98 经典青绿桌面（#008080）+ 银灰双层斜面窗口
  *   - Night（night）：Win98 高对比度黑紫 / 黑青暗色主题（纯黑底色 + 鲜明亮色边框）
  *   - 预留皮肤槽位：`[data-theme='winxp']` 与 `[data-theme='win7']` 完整变量结构
- *   - 兼容 Chrome 86 / Edge 44：`100vh` 先于 `100dvh` 声明，表格独立横向滚动与四边统一行内 `<code>`。
+ *   - 兼容 Chrome 86 / Edge 44：统一使用 `100vh`（避免 `100dvh` 与 `:is()`），表格独立横向滚动与四边统一行内 `<code>`。
  *
  * 使用方法：
  *   在 `src/main.ts` 中导入：import './styles/retro.css';
@@ -100,6 +100,17 @@
 	--retro-code-bg: #ebe8df;
 	--retro-code-border: #808080;
 	--retro-pre-bg: #ffffff;
+
+	/* 老派 BBS / phpBB / Discuz! 论坛令牌 */
+	--bbs-notice-bg: #ffffe4;
+	--bbs-notice-border: #808080;
+	--bbs-cat-bg: linear-gradient(90deg, #003380 0%, #1d5bb8 100%);
+	--bbs-cat-text: #ffffff;
+	--bbs-subhead-bg: #d4d0c8;
+	--bbs-row-even: #ffffff;
+	--bbs-row-odd: #f3f3ef;
+	--bbs-row-hover: #e6eefc;
+	--bbs-grid-line: #b8b8b0;
 }
 
 /* ==========================================================================
@@ -157,6 +168,17 @@
 	--retro-code-bg: #181328;
 	--retro-code-border: #7e22ce;
 	--retro-pre-bg: #050409;
+
+	/* 老派 BBS / 论坛令牌（Night 高对比度黑紫/黑青） */
+	--bbs-notice-bg: #130e24;
+	--bbs-notice-border: #00f0ff;
+	--bbs-cat-bg: linear-gradient(90deg, #4c1d95 0%, #0e7490 100%);
+	--bbs-cat-text: #ffffff;
+	--bbs-subhead-bg: #1b1430;
+	--bbs-row-even: #07060d;
+	--bbs-row-odd: #0e0b18;
+	--bbs-row-hover: #1d1536;
+	--bbs-grid-line: #4c1d95;
 }
 
 /* ==========================================================================
@@ -207,6 +229,16 @@
 	--retro-code-bg: #ece9d8;
 	--retro-code-border: #7f9db9;
 	--retro-pre-bg: #ffffff;
+
+	--bbs-notice-bg: #ffffe8;
+	--bbs-notice-border: #7f9db9;
+	--bbs-cat-bg: linear-gradient(90deg, #0054e3 0%, #3d95ff 100%);
+	--bbs-cat-text: #ffffff;
+	--bbs-subhead-bg: #e1ddc8;
+	--bbs-row-even: #ffffff;
+	--bbs-row-odd: #f6f4ec;
+	--bbs-row-hover: #e8f1ff;
+	--bbs-grid-line: #b8c7dc;
 }
 
 :root[data-theme='win7'] {
@@ -254,6 +286,16 @@
 	--retro-code-bg: #e6eef7;
 	--retro-code-border: #6b88a8;
 	--retro-pre-bg: #ffffff;
+
+	--bbs-notice-bg: #edf5fd;
+	--bbs-notice-border: #6b88a8;
+	--bbs-cat-bg: linear-gradient(90deg, #1b4b82 0%, #4b8cd1 100%);
+	--bbs-cat-text: #ffffff;
+	--bbs-subhead-bg: #d8e5f3;
+	--bbs-row-even: #ffffff;
+	--bbs-row-odd: #f2f7fc;
+	--bbs-row-hover: #e2effc;
+	--bbs-grid-line: #9ab2cc;
 }
 
 /* ==========================================================================
@@ -275,7 +317,6 @@ body {
 	margin: 0;
 	padding: 0 0 var(--win-taskbar-height) 0;
 	height: 100vh;
-	height: 100dvh;
 	overflow: hidden;
 	display: flex;
 	flex-direction: column;
@@ -322,7 +363,6 @@ main.desktop-workspace {
 	body {
 		height: auto;
 		min-height: 100vh;
-		min-height: 100dvh;
 		overflow-x: hidden;
 		overflow-y: auto;
 	}
@@ -603,6 +643,247 @@ a.retro-tag:hover {
 
 .retro-prose tr:nth-child(even) td {
 	background: rgba(128, 128, 128, 0.06);
+}
+
+/* ==========================================================================
+   7. 老派 BBS / phpBB / Discuz! 版块、公告栏与主题列表通用样式
+   ========================================================================== */
+.bbs-notice-bar {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	flex-wrap: wrap;
+	gap: 0.4rem 0.75rem;
+	padding: 0.38rem 0.65rem;
+	background: var(--bbs-notice-bg);
+	color: var(--retro-heading);
+	border: 1px solid var(--bbs-notice-border);
+	box-shadow: inset 1px 1px 0 var(--win-highlight);
+	font-family: var(--font-mono);
+	font-size: 0.76rem;
+	line-height: 1.4;
+}
+
+.bbs-notice-tag {
+	display: inline-block;
+	padding: 0.05rem 0.35rem;
+	margin-right: 0.4rem;
+	background: var(--retro-accent);
+	color: #ffffff;
+	font-weight: 700;
+	font-size: 0.72rem;
+}
+
+:root[data-theme='night'] .bbs-notice-tag {
+	color: #000000;
+}
+
+.bbs-notice-meta {
+	color: var(--retro-muted);
+	font-size: 0.72rem;
+}
+
+.bbs-board {
+	border: 1px solid var(--win-dark);
+	box-shadow:
+		inset 1px 1px 0 var(--win-highlight),
+		inset -1px -1px 0 var(--win-shadow);
+	background: var(--win-field);
+	min-width: 0;
+	max-width: 100%;
+}
+
+.bbs-cat-banner {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.6rem;
+	flex-wrap: wrap;
+	padding: 0.38rem 0.7rem;
+	background: var(--bbs-cat-bg);
+	color: var(--bbs-cat-text);
+	border-bottom: 1px solid var(--win-dark);
+	font-family: var(--font-mono);
+}
+
+.bbs-cat-left {
+	display: flex;
+	align-items: baseline;
+	flex-wrap: wrap;
+	gap: 0.25rem 0.55rem;
+	min-width: 0;
+}
+
+.bbs-cat-title {
+	margin: 0;
+	font-size: 0.88rem;
+	font-weight: 700;
+	color: var(--bbs-cat-text);
+}
+
+.bbs-cat-desc {
+	margin: 0;
+	font-size: 0.74rem;
+	opacity: 0.9;
+	color: var(--bbs-cat-text);
+}
+
+.bbs-cat-count {
+	flex-shrink: 0;
+	padding: 0.08rem 0.42rem;
+	background: var(--win-face);
+	color: var(--retro-heading);
+	border: 1px solid;
+	border-color: var(--win-light) var(--win-dark) var(--win-dark) var(--win-light);
+	font-size: 0.72rem;
+	font-weight: 700;
+}
+
+.bbs-col-head {
+	display: grid;
+	grid-template-columns: 112px minmax(0, 1fr) auto;
+	gap: 0.65rem;
+	padding: 0.26rem 0.7rem;
+	background: var(--bbs-subhead-bg);
+	color: var(--retro-muted);
+	border-bottom: 1px solid var(--bbs-grid-line);
+	font-family: var(--font-mono);
+	font-size: 0.72rem;
+	font-weight: 700;
+}
+
+.bbs-thread-list {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+}
+
+.bbs-thread-row {
+	display: grid;
+	grid-template-columns: 112px minmax(0, 1fr) auto;
+	gap: 0.65rem;
+	align-items: center;
+	padding: 0.58rem 0.7rem;
+	background: var(--bbs-row-even);
+	border-bottom: 1px solid var(--bbs-grid-line);
+}
+
+.bbs-thread-row:nth-child(odd) {
+	background: var(--bbs-row-odd);
+}
+
+.bbs-thread-row:last-child {
+	border-bottom: none;
+}
+
+.bbs-thread-row:hover {
+	background: var(--bbs-row-hover);
+}
+
+.bbs-col-badge {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 0.22rem;
+	font-family: var(--font-mono);
+	font-size: 0.7rem;
+}
+
+.bbs-row-num {
+	color: var(--retro-muted);
+	font-size: 0.68rem;
+}
+
+.bbs-col-topic {
+	min-width: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 0.26rem;
+}
+
+.bbs-topic-title {
+	margin: 0;
+	font-family: var(--font-mono);
+	font-size: 0.92rem;
+	font-weight: 700;
+	line-height: 1.35;
+	color: var(--retro-heading);
+}
+
+.bbs-topic-summary {
+	margin: 0;
+	font-size: 0.84rem;
+	line-height: 1.5;
+	color: var(--retro-text);
+}
+
+.bbs-post-quote {
+	margin: 0.1rem 0 0;
+	padding: 0.28rem 0.5rem;
+	font-size: 0.78rem;
+	line-height: 1.45;
+	color: var(--retro-muted);
+	background: var(--win-face);
+	border-left: 2px solid var(--retro-accent);
+}
+
+.bbs-chips {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.28rem;
+	list-style: none;
+	margin: 0.12rem 0 0;
+	padding: 0;
+}
+
+.bbs-chip {
+	display: inline-block;
+	padding: 0.05rem 0.34rem;
+	font-family: var(--font-mono);
+	font-size: 0.7rem;
+	line-height: 1.25;
+	color: var(--retro-heading);
+	background: var(--win-face);
+	border: 1px solid var(--bbs-grid-line);
+}
+
+.bbs-col-actions {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: flex-end;
+	gap: 0.35rem;
+}
+
+.bbs-btn-sm {
+	padding: 0.24rem 0.55rem;
+	font-size: 0.75rem;
+	line-height: 1.25;
+	white-space: nowrap;
+}
+
+@media (max-width: 640px) {
+	.bbs-col-head {
+		display: none;
+	}
+
+	.bbs-thread-row {
+		grid-template-columns: minmax(0, 1fr);
+		gap: 0.42rem;
+		padding: 0.55rem 0.6rem;
+	}
+
+	.bbs-col-badge {
+		flex-direction: row;
+		align-items: center;
+		flex-wrap: wrap;
+		gap: 0.35rem;
+	}
+
+	.bbs-col-actions {
+		justify-content: flex-start;
+		padding-top: 0.15rem;
+	}
 }
 
 .sr-only {

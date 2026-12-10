@@ -1,8 +1,8 @@
 <!--
   模块用途：
-    `~/timeline` 时间轴归档大窗口内部面板组件（TimelinePanel.vue）。
-    将全部年月归档统一收进同一个大窗口内部渲染，支持按“全部 / 文章 / 作品”与月份筛选；
-    点击站内文章触发 `open-post` 在 `~/blog` 窗口内阅读，点击无外部链接的作品触发 `open-window`。
+    `~/timeline` 时间轴归档大窗口内部面板组件（老派 BBS 按月分版归档列表风格）。
+    顶部带版块公告条与类型/月份筛选条，各月份以经典论坛版块横幅与紧凑帖子行呈现，
+    点击站内文章在 `~/blog` 窗口内阅读，点击无外部链接的作品直接打开 `~/projects`。
 
   使用方法：
     <TimelinePanel
@@ -51,11 +51,12 @@ const filteredGroups = computed(() =>
 
 <template>
 	<div class="timeline-panel">
-		<div class="timeline-intro">
-			<h2 class="panel-heading">时间轴归档（共 {{ totalEntries }} 条轨迹）</h2>
-			<p class="panel-desc">
-				按年月倒序串联博客文章与作品里程碑。所有月份归档均收于本窗口内，支持筛选与快速浏览。
-			</p>
+		<div class="bbs-notice-bar" role="status">
+			<div>
+				<span class="bbs-notice-tag">版块公告</span>
+				<span>当前版块：<strong>站点时间轴档案库</strong> · 按年月串联日志与作品</span>
+			</div>
+			<span class="bbs-notice-meta">总动态: {{ totalEntries }} · 月份: {{ groups.length }}</span>
 		</div>
 
 		<div class="timeline-toolbar">
@@ -66,7 +67,7 @@ const filteredGroups = computed(() =>
 					:aria-selected="activeKind === 'all'"
 					@click="activeKind = 'all'"
 				>
-					全部 ({{ totalEntries }})
+					[全部] ({{ totalEntries }})
 				</button>
 				<button
 					type="button"
@@ -74,7 +75,7 @@ const filteredGroups = computed(() =>
 					:aria-selected="activeKind === 'post'"
 					@click="activeKind = 'post'"
 				>
-					文章
+					文章动态
 				</button>
 				<button
 					type="button"
@@ -82,7 +83,7 @@ const filteredGroups = computed(() =>
 					:aria-selected="activeKind === 'project'"
 					@click="activeKind = 'project'"
 				>
-					作品
+					作品里程碑
 				</button>
 			</div>
 
@@ -107,35 +108,37 @@ const filteredGroups = computed(() =>
 		</div>
 
 		<div class="timeline-groups">
-			<section v-for="group in filteredGroups" :key="group.monthKey" class="month-block">
-				<h3 class="month-heading">
-					<span>{{ group.monthLabel }}</span>
-					<span class="month-count">{{ group.items.length }} 条</span>
-				</h3>
+			<section v-for="group in filteredGroups" :key="group.monthKey" class="bbs-board">
+				<header class="bbs-cat-banner">
+					<div class="bbs-cat-left">
+						<h3 class="bbs-cat-title">■ {{ group.monthLabel }}</h3>
+					</div>
+					<span class="bbs-cat-count">{{ group.items.length }} 条动态</span>
+				</header>
 
-				<ol class="axis-list">
-					<li v-for="item in group.items" :key="item.id" class="axis-item">
-						<span
-							:class="[
-								'axis-node',
-								item.kind === 'project' ? 'axis-node--project' : 'axis-node--post',
-							]"
-							aria-hidden="true"
-						/>
-						<div class="axis-body">
-							<div class="axis-meta">
-								<span class="axis-date">{{ formatDate(item.date) }}</span>
-								<span
-									:class="[
-										'retro-tag',
-										{ 'retro-tag--accent': item.kind === 'project' },
-									]"
-								>
-									{{ item.badge }}
-								</span>
-							</div>
+				<div class="bbs-col-head" aria-hidden="true">
+					<span>类型 / 日期</span>
+					<span>动态主题与摘要</span>
+					<span>直达</span>
+				</div>
 
-							<h4 class="axis-title">
+				<ul class="bbs-thread-list">
+					<li v-for="item in group.items" :key="item.id" class="bbs-thread-row">
+						<div class="bbs-col-badge">
+							<span class="bbs-row-num">{{ formatDate(item.date) }}</span>
+							<span
+								:class="[
+									'retro-tag',
+									'tl-badge',
+									{ 'retro-tag--accent': item.kind === 'project' },
+								]"
+							>
+								{{ item.badge }}
+							</span>
+						</div>
+
+						<div class="bbs-col-topic">
+							<h4 class="bbs-topic-title">
 								<button
 									v-if="item.kind === 'post' && item.postId"
 									type="button"
@@ -163,10 +166,40 @@ const filteredGroups = computed(() =>
 									{{ item.title }} ↗
 								</a>
 							</h4>
-							<p class="axis-summary">{{ item.summary }}</p>
+							<p class="bbs-topic-summary">{{ item.summary }}</p>
+						</div>
+
+						<div class="bbs-col-actions">
+							<button
+								v-if="item.kind === 'post' && item.postId"
+								type="button"
+								class="retro-btn bbs-btn-sm"
+								:data-open-blog-post="item.postId"
+								@click="emit('open-post', item.postId)"
+							>
+								阅读 →
+							</button>
+							<button
+								v-else-if="item.kind === 'project' && !item.external"
+								type="button"
+								class="retro-btn bbs-btn-sm"
+								data-open-window="win-projects"
+								@click="emit('open-window', 'win-projects')"
+							>
+								查看 →
+							</button>
+							<a
+								v-else
+								class="retro-btn bbs-btn-sm"
+								:href="item.href"
+								target="_blank"
+								rel="noopener noreferrer"
+							>
+								访问 ↗
+							</a>
 						</div>
 					</li>
-				</ol>
+				</ul>
 			</section>
 		</div>
 	</div>
@@ -176,41 +209,29 @@ const filteredGroups = computed(() =>
 .timeline-panel {
 	display: flex;
 	flex-direction: column;
-	gap: 0.95rem;
-}
-
-.panel-heading {
-	margin: 0 0 0.3rem;
-	font-size: 1.25rem;
-}
-
-.panel-desc {
-	margin: 0;
-	font-size: 0.9rem;
-	color: var(--retro-muted);
+	gap: 0.75rem;
+	min-width: 0;
+	max-width: 100%;
 }
 
 .timeline-toolbar {
 	display: flex;
 	flex-direction: column;
-	gap: 0.55rem;
-	padding-bottom: 0.75rem;
-	border-bottom: 1px solid var(--win-shadow);
-	box-shadow: 0 1px 0 var(--win-highlight);
+	gap: 0.45rem;
 }
 
 .timeline-filter-tabs,
 .timeline-month-pills {
 	display: flex;
 	flex-wrap: wrap;
-	gap: 0.4rem;
+	gap: 0.38rem;
 }
 
 .tl-tab,
 .tl-month-pill {
-	padding: 0.25rem 0.6rem;
+	padding: 0.24rem 0.56rem;
 	font-family: var(--font-mono);
-	font-size: 0.78rem;
+	font-size: 0.76rem;
 	color: var(--retro-heading);
 	background: var(--win-face);
 	border: 1px solid;
@@ -222,8 +243,8 @@ const filteredGroups = computed(() =>
 }
 
 .tl-month-pill {
-	font-size: 0.72rem;
-	padding: 0.18rem 0.48rem;
+	font-size: 0.7rem;
+	padding: 0.16rem 0.45rem;
 }
 
 .tl-tab:hover,
@@ -246,95 +267,14 @@ const filteredGroups = computed(() =>
 .timeline-groups {
 	display: flex;
 	flex-direction: column;
-	gap: 1rem;
+	gap: 0.9rem;
 }
 
-.month-block {
-	padding: 0.85rem 0.95rem;
-	background: var(--win-face);
-	border: 1px solid;
-	border-color: var(--win-light) var(--win-dark) var(--win-dark) var(--win-light);
-	box-shadow:
-		inset 1px 1px 0 var(--win-highlight),
-		inset -1px -1px 0 var(--win-shadow);
+.tl-badge {
+	padding: 0.08rem 0.36rem;
+	font-size: 0.68rem;
 }
 
-.month-heading {
-	margin: 0 0 0.85rem;
-	display: flex;
-	align-items: center;
-	justify-content: space-between;
-	font-size: 1.02rem;
-	color: var(--retro-signal);
-}
-
-.month-count {
-	font-size: 0.75rem;
-	color: var(--retro-muted);
-}
-
-.axis-list {
-	position: relative;
-	list-style: none;
-	margin: 0;
-	padding: 0 0 0 1.25rem;
-	display: flex;
-	flex-direction: column;
-	gap: 0.85rem;
-	border-left: 1px dashed var(--win-shadow);
-}
-
-.axis-item {
-	position: relative;
-}
-
-.axis-node {
-	position: absolute;
-	left: calc(-1.25rem - 5px);
-	top: 0.45rem;
-	width: 9px;
-	height: 9px;
-	border: 1px solid var(--win-dark);
-	background: var(--win-face);
-}
-
-.axis-node--project {
-	background: var(--retro-signal);
-	border-color: var(--retro-signal);
-}
-
-.axis-node--post {
-	background: var(--retro-accent);
-	border-color: var(--retro-accent);
-}
-
-.axis-body {
-	padding: 0.72rem 0.9rem;
-	background: var(--win-field);
-	border: 1px solid;
-	border-color: var(--win-dark) var(--win-light) var(--win-light) var(--win-dark);
-	box-shadow:
-		inset 1px 1px 0 var(--win-shadow),
-		inset -1px -1px 0 var(--win-highlight);
-}
-
-.axis-meta {
-	display: flex;
-	flex-wrap: wrap;
-	align-items: center;
-	gap: 0.5rem;
-	margin-bottom: 0.3rem;
-	font-family: var(--font-mono);
-	font-size: 0.76rem;
-	color: var(--retro-muted);
-}
-
-.axis-title {
-	margin: 0 0 0.25rem;
-	font-size: 0.98rem;
-}
-
-.axis-title a,
 .axis-post-btn {
 	padding: 0;
 	border: none;
@@ -344,19 +284,21 @@ const filteredGroups = computed(() =>
 	font-weight: 700;
 	color: var(--retro-heading);
 	text-align: left;
-	text-decoration: none;
 	cursor: pointer;
 }
 
-.axis-title a:hover,
 .axis-post-btn:hover {
 	color: var(--retro-accent);
 	text-decoration: underline;
 }
 
-.axis-summary {
-	margin: 0;
-	font-size: 0.88rem;
-	color: var(--retro-muted);
+.bbs-topic-title a {
+	color: var(--retro-heading);
+	text-decoration: none;
+}
+
+.bbs-topic-title a:hover {
+	color: var(--retro-accent);
+	text-decoration: underline;
 }
 </style>

@@ -1,16 +1,11 @@
 <!--
   模块用途：
-    博客列表客户端交互筛选组件（Vue 3 SFC）。
+    博客列表客户端交互筛选组件（老派 BBS 主题列表风格）。
     支持按分类标签一键切换与按标题/摘要/标签关键词实时检索；
     当 `inWindow` 为 true 时，点击分类标签与文章标题均在同一大窗口内切换（不触发整页跳转）。
 
   使用方法：
-    <FilterBar
-      client:load
-      posts={serializedPosts}
-      categories={categorySummaries}
-      inWindow={true}
-    />
+    <FilterBar :posts="filterablePosts" :categories="categories" :in-window="true" />
 -->
 <script setup lang="ts">
 import { computed, ref } from 'vue';
@@ -34,13 +29,9 @@ export interface FilterCategory {
 
 const props = withDefaults(
 	defineProps<{
-		/** 由页面层注入的可筛选文章摘要数组 */
 		posts: FilterablePost[];
-		/** 由页面层注入的分类统计列表 */
 		categories: FilterCategory[];
-		/** 初始激活分类，默认为“全部” */
 		initialCategory?: string;
-		/** 是否启用窗口内阅读器模式（不触发整页跳转） */
 		inWindow?: boolean;
 	}>(),
 	{
@@ -85,6 +76,10 @@ function openPostInWindow(postId: string) {
 		}),
 	);
 }
+
+function formatIndex(idx: number): string {
+	return `#${String(idx + 1).padStart(2, '0')}`;
+}
 </script>
 
 <template>
@@ -98,7 +93,7 @@ function openPostInWindow(postId: string) {
 					:class="['tab-btn', { 'tab-btn--active': activeCategory === ALL_LABEL }]"
 					@click="activeCategory = ALL_LABEL"
 				>
-					<span>{{ ALL_LABEL }}</span>
+					<span>[{{ ALL_LABEL }}]</span>
 					<span class="tab-count">{{ posts.length }}</span>
 				</button>
 
@@ -116,71 +111,101 @@ function openPostInWindow(postId: string) {
 				</button>
 			</div>
 
-			<div class="search-box">
-				<span class="search-prompt" aria-hidden="true">grep&gt;</span>
-				<input
-					v-model="keyword"
-					type="search"
-					class="search-input"
-					placeholder="按标题、摘要或标签过滤..."
-					aria-label="关键词过滤文章"
-				/>
+			<div class="search-toolbar">
+				<div class="search-box">
+					<span class="search-prompt" aria-hidden="true">grep&gt;</span>
+					<input
+						v-model="keyword"
+						type="search"
+						class="search-input"
+						placeholder="按主题、摘要或标签过滤..."
+						aria-label="关键词过滤文章"
+					/>
+				</div>
+				<button
+					v-if="activeCategory !== ALL_LABEL || keyword.trim()"
+					type="button"
+					class="retro-btn bbs-btn-sm"
+					@click="resetFilters"
+				>
+					重置筛选
+				</button>
 			</div>
 		</div>
 
-		<div class="result-bar">
-			<span>匹配结果：{{ filteredPosts.length }} / {{ posts.length }} 篇</span>
-			<button
-				v-if="activeCategory !== ALL_LABEL || keyword.trim()"
-				type="button"
-				class="reset-btn"
-				@click="resetFilters"
-			>
-				[重置筛选]
-			</button>
-		</div>
-
-		<ul v-if="filteredPosts.length > 0" class="post-list">
-			<li v-for="post in filteredPosts" :key="post.id" class="post-card">
-				<div class="post-meta">
-					<time class="post-date">{{ post.dateLabel }}</time>
-					<button
-						v-if="inWindow"
-						type="button"
-						class="retro-tag retro-tag--accent category-pill-btn"
-						@click="activeCategory = post.category"
-					>
-						#{{ post.category }}
-					</button>
-					<a v-else class="retro-tag retro-tag--accent" :href="post.categoryHref">
-						#{{ post.category }}
-					</a>
-					<span class="post-reading">{{ post.readingTimeLabel }}</span>
+		<section v-if="filteredPosts.length > 0" class="bbs-board">
+			<header class="bbs-cat-banner">
+				<div class="bbs-cat-left">
+					<h3 class="bbs-cat-title">■ 帖子主题列表</h3>
+					<p class="bbs-cat-desc">
+						— 版块：{{ activeCategory }}（匹配 {{ filteredPosts.length }} / {{ posts.length }} 帖）
+					</p>
 				</div>
+				<span class="bbs-cat-count">{{ filteredPosts.length }} 帖</span>
+			</header>
 
-				<h3 class="post-title">
-					<button
-						v-if="inWindow"
-						type="button"
-						class="post-title-btn"
-						@click="openPostInWindow(post.id)"
-					>
-						{{ post.title }}
-					</button>
-					<a v-else :href="post.href">{{ post.title }}</a>
-				</h3>
+			<div class="bbs-col-head" aria-hidden="true">
+				<span>版块 / 日期</span>
+				<span>主题标题与摘要</span>
+				<span>操作</span>
+			</div>
 
-				<p class="post-summary">{{ post.description }}</p>
+			<ul class="bbs-thread-list">
+				<li v-for="(post, idx) in filteredPosts" :key="post.id" class="bbs-thread-row">
+					<div class="bbs-col-badge">
+						<span class="bbs-row-num">{{ formatIndex(idx) }} · {{ post.dateLabel }}</span>
+						<button
+							v-if="inWindow"
+							type="button"
+							class="retro-tag retro-tag--accent category-pill-btn"
+							@click="activeCategory = post.category"
+						>
+							#{{ post.category }}
+						</button>
+						<a v-else class="retro-tag retro-tag--accent" :href="post.categoryHref">
+							#{{ post.category }}
+						</a>
+					</div>
 
-				<div v-if="post.tags.length > 0" class="post-tags">
-					<span v-for="tag in post.tags" :key="tag" class="retro-tag">{{ tag }}</span>
-				</div>
-			</li>
-		</ul>
+					<div class="bbs-col-topic">
+						<h4 class="bbs-topic-title">
+							<button
+								v-if="inWindow"
+								type="button"
+								class="post-title-btn"
+								@click="openPostInWindow(post.id)"
+							>
+								{{ post.title }}
+							</button>
+							<a v-else :href="post.href">{{ post.title }}</a>
+						</h4>
+						<p class="bbs-topic-summary">{{ post.description }}</p>
+						<ul v-if="post.tags.length > 0" class="bbs-chips" aria-label="文章标签">
+							<li v-for="tag in post.tags" :key="tag" class="bbs-chip">{{ tag }}</li>
+						</ul>
+					</div>
+
+					<div class="bbs-col-actions">
+						<span class="post-reading-chip">{{ post.readingTimeLabel }}</span>
+						<button
+							v-if="inWindow"
+							type="button"
+							class="retro-btn bbs-btn-sm"
+							@click="openPostInWindow(post.id)"
+						>
+							阅读 →
+						</button>
+						<a v-else class="retro-btn bbs-btn-sm" :href="post.href">阅读 →</a>
+					</div>
+				</li>
+			</ul>
+		</section>
 
 		<div v-else class="empty-state">
-			<p class="empty-text">&gt; 未找到匹配的文章，试试切换分类或清空关键词。</p>
-			<button type="button" class="retro-btn" @click="resetFilters">恢复全部文章</button>
+			<p class="empty-text">&gt; 未找到匹配的主题，试试切换版块或清空检索关键词。</p>
+			<button type="button" class="retro-btn bbs-btn-sm" @click="resetFilters">
+				恢复全部主题
+			</button>
 		</div>
 	</div>
 </template>
@@ -189,28 +214,30 @@ function openPostInWindow(postId: string) {
 .filter-bar {
 	display: flex;
 	flex-direction: column;
-	gap: 1rem;
+	gap: 0.75rem;
+	min-width: 0;
+	max-width: 100%;
 }
 
 .filter-controls {
 	display: flex;
 	flex-direction: column;
-	gap: 0.75rem;
+	gap: 0.55rem;
 }
 
 .category-tabs {
 	display: flex;
 	flex-wrap: wrap;
-	gap: 0.45rem;
+	gap: 0.4rem;
 }
 
 .tab-btn {
 	display: inline-flex;
 	align-items: center;
-	gap: 0.4rem;
-	padding: 0.3rem 0.65rem;
+	gap: 0.35rem;
+	padding: 0.28rem 0.6rem;
 	font-family: var(--font-mono);
-	font-size: 0.8rem;
+	font-size: 0.78rem;
 	color: var(--retro-heading);
 	background: var(--win-face);
 	border: 1px solid;
@@ -218,7 +245,6 @@ function openPostInWindow(postId: string) {
 	box-shadow:
 		inset 1px 1px 0 var(--win-highlight),
 		inset -1px -1px 0 var(--win-shadow);
-	border-radius: 0;
 	cursor: pointer;
 }
 
@@ -243,22 +269,30 @@ function openPostInWindow(postId: string) {
 }
 
 .tab-count {
-	font-size: 0.72rem;
+	font-size: 0.7rem;
 	color: var(--retro-muted);
 }
 
-.search-box {
+.search-toolbar {
 	display: flex;
 	align-items: center;
 	gap: 0.5rem;
-	padding: 0.4rem 0.7rem;
+	flex-wrap: wrap;
+}
+
+.search-box {
+	flex: 1;
+	min-width: 180px;
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+	padding: 0.32rem 0.65rem;
 	background: var(--win-field);
 	border: 1px solid;
 	border-color: var(--win-dark) var(--win-light) var(--win-light) var(--win-dark);
 	box-shadow:
 		inset 1px 1px 0 var(--win-shadow),
 		inset -1px -1px 0 var(--win-highlight);
-	border-radius: 0;
 }
 
 .search-box:focus-within {
@@ -268,7 +302,7 @@ function openPostInWindow(postId: string) {
 
 .search-prompt {
 	font-family: var(--font-mono);
-	font-size: 0.82rem;
+	font-size: 0.8rem;
 	color: var(--retro-signal);
 	flex-shrink: 0;
 }
@@ -280,81 +314,15 @@ function openPostInWindow(postId: string) {
 	background: transparent;
 	color: var(--retro-heading);
 	font-family: var(--font-mono);
-	font-size: 0.88rem;
-}
-
-.result-bar {
-	display: flex;
-	align-items: center;
-	justify-content: space-between;
-	font-family: var(--font-mono);
-	font-size: 0.78rem;
-	color: var(--retro-muted);
-	padding-bottom: 0.4rem;
-	border-bottom: 1px dashed var(--retro-border);
-}
-
-.reset-btn {
-	border: none;
-	background: transparent;
-	padding: 0;
-	font-family: var(--font-mono);
-	font-size: 0.78rem;
-	color: var(--retro-accent);
-	cursor: pointer;
-}
-
-.reset-btn:hover {
-	text-decoration: underline;
-}
-
-.post-list {
-	display: flex;
-	flex-direction: column;
-	gap: 0.9rem;
-	list-style: none;
-	margin: 0;
-	padding: 0;
-}
-
-.post-card {
-	display: flex;
-	flex-direction: column;
-	gap: 0.45rem;
-	padding: 0.95rem 1.05rem;
-	background: var(--win-field);
-	border: 1px solid;
-	border-color: var(--win-dark) var(--win-light) var(--win-light) var(--win-dark);
-	box-shadow:
-		inset 1px 1px 0 var(--win-shadow),
-		inset -1px -1px 0 var(--win-highlight);
-	border-radius: 0;
-}
-
-.post-card:hover {
-	background: var(--retro-panel-alt);
-}
-
-.post-meta {
-	display: flex;
-	flex-wrap: wrap;
-	align-items: center;
-	gap: 0.55rem;
-	font-family: var(--font-mono);
-	font-size: 0.78rem;
-	color: var(--retro-muted);
+	font-size: 0.84rem;
 }
 
 .category-pill-btn {
 	cursor: pointer;
+	padding: 0.08rem 0.38rem;
+	font-size: 0.68rem;
 }
 
-.post-title {
-	margin: 0;
-	font-size: 1.06rem;
-}
-
-.post-title a,
 .post-title-btn {
 	padding: 0;
 	border: none;
@@ -364,41 +332,33 @@ function openPostInWindow(postId: string) {
 	font-weight: 700;
 	color: var(--retro-heading);
 	text-align: left;
-	text-decoration: none;
 	cursor: pointer;
 }
 
-.post-title a:hover,
 .post-title-btn:hover {
 	color: var(--retro-accent);
 	text-decoration: underline;
 }
 
-.post-summary {
-	margin: 0;
-	font-size: 0.92rem;
-	line-height: 1.65;
-	color: var(--retro-text);
-}
-
-.post-tags {
-	display: flex;
-	flex-wrap: wrap;
-	gap: 0.35rem;
-	margin-top: 0.2rem;
+.post-reading-chip {
+	font-family: var(--font-mono);
+	font-size: 0.72rem;
+	color: var(--retro-muted);
+	white-space: nowrap;
 }
 
 .empty-state {
-	padding: 1.5rem 1rem;
+	padding: 1.25rem 1rem;
 	text-align: center;
-	border: 1px dashed var(--retro-border-strong);
-	border-radius: 0;
+	background: var(--win-field);
+	border: 1px solid;
+	border-color: var(--win-dark) var(--win-light) var(--win-light) var(--win-dark);
 }
 
 .empty-text {
-	margin: 0 0 0.85rem;
+	margin: 0 0 0.75rem;
 	font-family: var(--font-mono);
-	font-size: 0.88rem;
+	font-size: 0.84rem;
 	color: var(--retro-muted);
 }
 </style>
