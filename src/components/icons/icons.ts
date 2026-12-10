@@ -2,11 +2,11 @@
  * 模块用途：
  *   全站 SVG 图标注册表（IconDefinition）。
  *   集中定义社交图标、主题切换图标及 Win95/98 桌面快捷方式与任务栏图标，
- *   供 `Icon.astro` 通过 `name` 参数统一渲染。
+ *   供 `SvgIcon.vue` 通过 `name` 参数统一渲染。
  *
  * 使用方法：
- *   import Icon from './Icon.astro';
- *   <Icon name="folder" size={20} />
+ *   import SvgIcon from '../SvgIcon.vue';
+ *   <SvgIcon name="folder" :size="20" />
  */
 
 export interface IconDefinition {

@@ -1,15 +1,30 @@
 /**
  * 模块用途：
- *   Windows 95 / 98 经典桌面操作系统风格的全局视觉设计令牌（CSS Variables）与立体斜面边框体系。
- *   默认（light）采用经典青绿桌面（#008080）与银灰双层斜面窗口；
- *   Night 模式（night）切换为 Win98 高对比度黑紫 / 黑青暗色主题（纯黑底色 + 鲜明亮色边框）。
+ *   Windows 95 / 98 桌面操作系统风格全局视觉令牌与基础排版样式。
+ *   - 默认（light）：Win98 经典青绿桌面（#008080）+ 银灰双层斜面窗口
+ *   - Night（night）：Win98 高对比度黑紫 / 黑青暗色主题（纯黑底色 + 鲜明亮色边框）
+ *   - 预留皮肤槽位：`[data-theme='winxp']` 与 `[data-theme='win7']` 完整变量结构
+ *   - 兼容 Chrome 86 / Edge 44：`100vh` 先于 `100dvh` 声明，表格独立横向滚动与四边统一行内 `<code>`。
  *
  * 使用方法：
- *   1. 在全局布局组件（如 `src/layouts/BaseLayout.astro`）或 `BaseHead.astro` 中引入：
- *        import '../styles/retro.css';
- *   2. 主题由根元素 `<html data-theme="light | night">` 控制，默认启用经典 `light`（Win95/98 青绿桌面）。
- *   3. 所有窗口、按钮、卡片、标签与输入框一律使用 `border-radius: 0` 与双层凹凸斜面（Bevel）边框。
+ *   在 `src/main.ts` 中导入：import './styles/retro.css';
  */
+
+@font-face {
+	font-family: 'Atkinson';
+	src: url('../assets/fonts/atkinson-regular.woff') format('woff');
+	font-weight: 400;
+	font-style: normal;
+	font-display: swap;
+}
+
+@font-face {
+	font-family: 'Atkinson';
+	src: url('../assets/fonts/atkinson-bold.woff') format('woff');
+	font-weight: 700;
+	font-style: normal;
+	font-display: swap;
+}
 
 /* ==========================================================================
    1. 字体与布局尺寸令牌（主题无关）
@@ -19,7 +34,7 @@
 		'JetBrains Mono', 'Fira Code', 'Maple Mono', 'Cascadia Mono', ui-monospace, SFMono-Regular,
 		Menlo, Monaco, Consolas, monospace;
 	--font-sans:
-		var(--font-atkinson, system-ui), -apple-system, BlinkMacSystemFont, 'PingFang SC',
+		'Atkinson', system-ui, -apple-system, BlinkMacSystemFont, 'PingFang SC',
 		'Noto Sans SC', 'Microsoft YaHei', sans-serif;
 
 	--retro-max-width: 1080px;
@@ -36,7 +51,6 @@
 :root[data-theme='light'] {
 	color-scheme: light;
 
-	/* 兼容旧变量 */
 	--bg: #008080;
 	--surface: #c0c0c0;
 	--surface-hover: #d4d0c8;
@@ -51,7 +65,6 @@
 	--header-shadow: none;
 	--box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.45);
 
-	/* Win95/98 桌面与控件色板 */
 	--retro-bg: #008080;
 	--retro-bg-grid: rgba(255, 255, 255, 0.04);
 	--retro-panel: #c0c0c0;
@@ -62,7 +75,6 @@
 	--retro-shadow: 3px 3px 0 rgba(0, 0, 0, 0.35);
 	--retro-inset: inset 1px 1px 0 #ffffff;
 
-	/* 双层斜面高光/暗影令牌 */
 	--win-face: #c0c0c0;
 	--win-face-hover: #cecece;
 	--win-field: #ffffff;
@@ -71,7 +83,6 @@
 	--win-shadow: #808080;
 	--win-dark: #000000;
 
-	/* 标题栏与桌面文字 */
 	--win-title-active: linear-gradient(90deg, #000080 0%, #1084d0 100%);
 	--win-title-active-text: #ffffff;
 	--win-title-inactive: linear-gradient(90deg, #808080 0%, #b5b5b5 100%);
@@ -79,7 +90,6 @@
 	--win-desktop-text: #ffffff;
 	--win-desktop-shadow: 1px 1px 0 #000000;
 
-	/* 文本与状态高亮色 */
 	--retro-text: #111111;
 	--retro-heading: #000000;
 	--retro-muted: #424242;
@@ -98,7 +108,6 @@
 :root[data-theme='night'] {
 	color-scheme: dark;
 
-	/* 兼容旧变量 */
 	--bg: #000000;
 	--surface: #0e0b16;
 	--surface-hover: #1b142c;
@@ -113,7 +122,6 @@
 	--header-shadow: none;
 	--box-shadow: 3px 3px 0 rgba(0, 240, 255, 0.2);
 
-	/* Win98 高对比度黑紫/黑青色板 */
 	--retro-bg: #000000;
 	--retro-bg-grid: rgba(0, 240, 255, 0.05);
 	--retro-panel: #0e0b16;
@@ -124,7 +132,6 @@
 	--retro-shadow: 4px 4px 0 rgba(0, 240, 255, 0.16);
 	--retro-inset: inset 1px 1px 0 rgba(0, 240, 255, 0.35);
 
-	/* 高对比度鲜明亮色双层斜面 */
 	--win-face: #120e1e;
 	--win-face-hover: #1f1734;
 	--win-field: #050409;
@@ -133,7 +140,6 @@
 	--win-shadow: #6b21a8;
 	--win-dark: #008b99;
 
-	/* 标题栏与桌面文字 */
 	--win-title-active: linear-gradient(90deg, #6d28d9 0%, #0891b2 100%);
 	--win-title-active-text: #ffffff;
 	--win-title-inactive: linear-gradient(90deg, #24193d 0%, #122836 100%);
@@ -141,7 +147,6 @@
 	--win-desktop-text: #e0faff;
 	--win-desktop-shadow: 1px 1px 0 #3b0764;
 
-	/* 文本与状态高亮色 */
 	--retro-text: #e2e8f0;
 	--retro-heading: #ffffff;
 	--retro-muted: #b4a7d6;
@@ -155,7 +160,104 @@
 }
 
 /* ==========================================================================
-   4. 基础重置与桌面画布（零圆角）
+   4. 预留扩展主题槽位：WinXP (winxp) 与 Win7 (win7)
+   ========================================================================== */
+:root[data-theme='winxp'] {
+	color-scheme: light;
+
+	--bg: #3a6ea5;
+	--surface: #ece9d8;
+	--surface-hover: #e1ddc8;
+	--accent: #0054e3;
+	--accent-dark: #003c9d;
+	--border: #7f9db9;
+
+	--retro-bg: #3a6ea5;
+	--retro-bg-grid: rgba(255, 255, 255, 0.04);
+	--retro-panel: #ece9d8;
+	--retro-panel-alt: #f5f3ea;
+	--retro-titlebar: #0054e3;
+	--retro-border: #7f9db9;
+	--retro-border-strong: #003c74;
+	--retro-shadow: 3px 3px 0 rgba(0, 30, 80, 0.35);
+	--retro-inset: inset 1px 1px 0 #ffffff;
+
+	--win-face: #ece9d8;
+	--win-face-hover: #f7f5ec;
+	--win-field: #ffffff;
+	--win-highlight: #ffffff;
+	--win-light: #f6f4ec;
+	--win-shadow: #aca899;
+	--win-dark: #003c74;
+
+	--win-title-active: linear-gradient(90deg, #0054e3 0%, #3d95ff 100%);
+	--win-title-active-text: #ffffff;
+	--win-title-inactive: linear-gradient(90deg, #7a96df 0%, #a5bcf0 100%);
+	--win-title-inactive-text: #eef3ff;
+	--win-desktop-text: #ffffff;
+	--win-desktop-shadow: 1px 1px 0 #002359;
+
+	--retro-text: #1c1f24;
+	--retro-heading: #0b1936;
+	--retro-muted: #525866;
+	--retro-accent: #0054e3;
+	--retro-accent-soft: #dce8fc;
+	--retro-signal: #2e7d32;
+	--retro-warn: #b45309;
+	--retro-code-bg: #ece9d8;
+	--retro-code-border: #7f9db9;
+	--retro-pre-bg: #ffffff;
+}
+
+:root[data-theme='win7'] {
+	color-scheme: light;
+
+	--bg: #1e4268;
+	--surface: #e6eef7;
+	--surface-hover: #d8e5f3;
+	--accent: #1c62b9;
+	--accent-dark: #0f3f7a;
+	--border: #6b88a8;
+
+	--retro-bg: #1e4268;
+	--retro-bg-grid: rgba(255, 255, 255, 0.05);
+	--retro-panel: #e6eef7;
+	--retro-panel-alt: #f2f7fc;
+	--retro-titlebar: #285d99;
+	--retro-border: #6b88a8;
+	--retro-border-strong: #1b3656;
+	--retro-shadow: 4px 4px 0 rgba(10, 28, 52, 0.4);
+	--retro-inset: inset 1px 1px 0 #ffffff;
+
+	--win-face: #e6eef7;
+	--win-face-hover: #f1f6fc;
+	--win-field: #ffffff;
+	--win-highlight: #ffffff;
+	--win-light: #f4f8fd;
+	--win-shadow: #8aa1ba;
+	--win-dark: #1b3656;
+
+	--win-title-active: linear-gradient(90deg, #1b4b82 0%, #4b8cd1 100%);
+	--win-title-active-text: #ffffff;
+	--win-title-inactive: linear-gradient(90deg, #748da8 0%, #a0b6cc 100%);
+	--win-title-inactive-text: #eef4fb;
+	--win-desktop-text: #ffffff;
+	--win-desktop-shadow: 1px 1px 0 #0a1f36;
+
+	--retro-text: #182330;
+	--retro-heading: #0a1929;
+	--retro-muted: #4b5e73;
+	--retro-accent: #1c62b9;
+	--retro-accent-soft: #d5e6f8;
+	--retro-signal: #0f766e;
+	--retro-warn: #b45309;
+	--retro-code-bg: #e6eef7;
+	--retro-code-border: #6b88a8;
+	--retro-pre-bg: #ffffff;
+}
+
+/* ==========================================================================
+   5. 基础重置与桌面画布（零圆角，兼容 Chrome 86 / Edge 44）
    ========================================================================== */
 *,
 *::before,
@@ -199,7 +301,15 @@ body.win-is-resizing * {
 	user-select: none;
 }
 
-main {
+#app {
+	display: flex;
+	flex-direction: column;
+	flex: 1 1 auto;
+	min-height: 0;
+	width: 100%;
+}
+
+main.desktop-workspace {
 	width: 100%;
 	flex: 1 1 auto;
 	min-height: 0;
@@ -207,7 +317,7 @@ main {
 	overflow: hidden;
 }
 
-/* 移动端（< 820px）回退为可自由滚动的纵向堆叠容器，避免小屏裁切内容 */
+/* 移动端（< 820px）回退为可自由滚动的纵向堆叠容器 */
 @media (max-width: 819px) {
 	body {
 		height: auto;
@@ -217,12 +327,7 @@ main {
 		overflow-y: auto;
 	}
 
-	body.win-is-dragging,
-	body.win-is-resizing {
-		user-select: none;
-	}
-
-	main {
+	main.desktop-workspace {
 		max-width: var(--retro-max-width);
 		margin: 0 auto;
 		padding: 0.75rem 0.75rem 1.75rem;
@@ -329,24 +434,8 @@ hr {
 }
 
 /* ==========================================================================
-   5. Win95/98 可复用双层斜面边框与经典控件
+   6. Win95/98 可复用双层斜面边框、表格横向滚动与经典控件
    ========================================================================== */
-.win-bevel-out {
-	border: 1px solid;
-	border-color: var(--win-light) var(--win-dark) var(--win-dark) var(--win-light);
-	box-shadow:
-		inset 1px 1px 0 var(--win-highlight),
-		inset -1px -1px 0 var(--win-shadow);
-}
-
-.win-bevel-in {
-	border: 1px solid;
-	border-color: var(--win-dark) var(--win-light) var(--win-light) var(--win-dark);
-	box-shadow:
-		inset 1px 1px 0 var(--win-shadow),
-		inset -1px -1px 0 var(--win-highlight);
-}
-
 .retro-mono {
 	font-family: var(--font-mono);
 }
@@ -418,7 +507,6 @@ a.retro-tag:hover {
 	outline-offset: -4px;
 }
 
-/* 长篇正文阅读容器 */
 .retro-prose {
 	max-width: var(--retro-prose-width);
 	width: 100%;

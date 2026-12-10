@@ -11,12 +11,21 @@
 /** open：即将打开；mute：静音开关，本身不播放。 */
 export type SoundCue = 'open' | 'mute';
 
+function escapeAttrValue(value: string): string {
+	if (typeof CSS !== 'undefined' && typeof CSS.escape === 'function') {
+		return CSS.escape(value);
+	}
+	return value.replace(/[^a-zA-Z0-9_-]/g, '\\$&');
+}
+
 /**
  * 目标窗口当前是否未显示。没有对应窗口卡片时视为会离开当前页打开，也算打开。
  */
 export function willOpenWindow(root: ParentNode, windowId: string | null): boolean {
 	if (!windowId) return false;
-	const card = root.querySelector<HTMLElement>(`[data-window-id="${CSS.escape(windowId)}"]`);
+	const card = root.querySelector<HTMLElement>(
+		`[data-window-id="${escapeAttrValue(windowId)}"]`,
+	);
 	if (!card) return true;
 	return card.dataset.closed === 'true' || card.dataset.minimized === 'true';
 }

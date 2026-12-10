@@ -124,13 +124,13 @@ export function initSystemSounds(deps: SystemSoundsDeps = {}): SystemSoundsHandl
 	applyMutedFlag(muted);
 	syncButtons();
 
-	const controller = new AbortController();
-	doc.addEventListener('click', onClick, { capture: true, signal: controller.signal });
-	doc.addEventListener('dblclick', onDblClick, { capture: true, signal: controller.signal });
+	doc.addEventListener('click', onClick, true);
+	doc.addEventListener('dblclick', onDblClick, true);
 
 	return {
 		destroy() {
-			controller.abort();
+			doc.removeEventListener('click', onClick, true);
+			doc.removeEventListener('dblclick', onDblClick, true);
 		},
 	};
 }

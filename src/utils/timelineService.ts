@@ -17,6 +17,7 @@ export type TimelineItemKind = 'post' | 'project';
 export interface TimelineItem {
 	id: string;
 	kind: TimelineItemKind;
+	postId?: string;
 	title: string;
 	summary: string;
 	date: Date;
@@ -66,6 +67,7 @@ export function buildTimelineGroups({
 		.map((post) => ({
 			id: `post-${post.id}`,
 			kind: 'post',
+			postId: post.id,
 			title: post.data.title,
 			summary: post.data.description,
 			date: post.data.pubDate,
