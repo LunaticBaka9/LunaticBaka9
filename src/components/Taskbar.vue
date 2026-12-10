@@ -343,7 +343,12 @@ onBeforeUnmount(() => {
 	align-items: center;
 	gap: 4px;
 	overflow-x: auto;
-	scrollbar-width: none;
+}
+
+@supports (-moz-appearance: none) {
+	.taskbar-windows {
+		scrollbar-width: none;
+	}
 }
 
 .taskbar-windows::-webkit-scrollbar {
