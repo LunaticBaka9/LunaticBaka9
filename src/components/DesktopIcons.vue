@@ -143,8 +143,8 @@ function handleIconKeyDown(entry: DesktopAppIcon) {
 	align-items: center;
 	justify-content: flex-start;
 	gap: 0.3rem;
-	width: 88px;
-	padding: 0.35rem 0.25rem;
+	width: 104px;
+	padding: 0.35rem 0.2rem;
 	background: transparent;
 	color: var(--win-desktop-text);
 	border: 1px solid transparent;
@@ -175,13 +175,16 @@ function handleIconKeyDown(entry: DesktopAppIcon) {
 }
 
 .app-icon-label {
-	padding: 0.08rem 0.32rem;
+	max-width: 100%;
+	padding: 0.08rem 0.26rem;
 	font-family: var(--font-mono);
-	font-size: 0.74rem;
+	font-size: 0.72rem;
 	line-height: 1.25;
 	text-align: center;
 	text-shadow: var(--win-desktop-shadow);
-	word-break: break-word;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
 	border: 1px solid transparent;
 }
 
@@ -209,8 +212,8 @@ function handleIconKeyDown(entry: DesktopAppIcon) {
 
 .desktop-icon-hint {
 	pointer-events: none;
-	width: 88px;
-	padding: 0.2rem 0.25rem;
+	width: 104px;
+	padding: 0.2rem 0.2rem;
 	font-family: var(--font-mono);
 	font-size: 0.66rem;
 	line-height: 1.25;
@@ -310,8 +313,8 @@ function handleIconKeyDown(entry: DesktopAppIcon) {
 	}
 
 	.app-icon {
-		width: 70px;
-		padding: 0.25rem 0.2rem;
+		width: 88px;
+		padding: 0.25rem 0.16rem;
 	}
 
 	.app-icon-box {
@@ -321,6 +324,7 @@ function handleIconKeyDown(entry: DesktopAppIcon) {
 
 	.app-icon-label {
 		font-size: 0.68rem;
+		padding: 0.06rem 0.2rem;
 	}
 
 	.desktop-icon-hint {
