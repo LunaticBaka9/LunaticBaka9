@@ -242,6 +242,14 @@ const renderedEntries = await Promise.all(
 		display: flex;
 		flex-direction: column;
 		gap: 0.85rem;
+		min-width: 0;
+		max-width: 100%;
+	}
+
+	.blog-reader-view,
+	.reader-article {
+		min-width: 0;
+		max-width: 100%;
 	}
 
 	.explorer-intro {
@@ -331,6 +339,8 @@ const renderedEntries = await Promise.all(
 
 	.reader-prose {
 		max-width: none;
+		width: 100%;
+		min-width: 0;
 		padding: 1rem 1.15rem;
 		background: var(--win-field);
 		border: 1px solid;
@@ -338,6 +348,12 @@ const renderedEntries = await Promise.all(
 		box-shadow:
 			inset 1px 1px 0 var(--win-shadow),
 			inset -1px -1px 0 var(--win-highlight);
+	}
+
+	@media (max-width: 560px) {
+		.reader-prose {
+			padding: 0.8rem 0.75rem;
+		}
 	}
 
 	.reader-footer {

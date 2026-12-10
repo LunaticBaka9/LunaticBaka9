@@ -87,7 +87,9 @@
 	--retro-accent-soft: #d2dbf2;
 	--retro-signal: #005a5a;
 	--retro-warn: #804000;
-	--retro-code-bg: #ffffff;
+	--retro-code-bg: #ebe8df;
+	--retro-code-border: #808080;
+	--retro-pre-bg: #ffffff;
 }
 
 /* ==========================================================================
@@ -147,7 +149,9 @@
 	--retro-accent-soft: rgba(0, 240, 255, 0.14);
 	--retro-signal: #38f8c4;
 	--retro-warn: #facc15;
-	--retro-code-bg: #050409;
+	--retro-code-bg: #181328;
+	--retro-code-border: #7e22ce;
+	--retro-pre-bg: #050409;
 }
 
 /* ==========================================================================
@@ -277,18 +281,24 @@ samp {
 }
 
 code {
-	font-size: 0.88em;
-	padding: 0.12em 0.4em;
+	font-size: 0.86em;
+	padding: 0.08em 0.36em;
 	background-color: var(--retro-code-bg);
-	border: 1px solid;
-	border-color: var(--win-shadow) var(--win-highlight) var(--win-highlight) var(--win-shadow);
+	border: 1px solid var(--retro-code-border);
 	color: var(--retro-heading);
 }
 
+code.code-short,
+td code,
+th code {
+	white-space: nowrap;
+}
+
 pre {
+	max-width: 100%;
 	padding: 1rem 1.25rem;
 	overflow-x: auto;
-	background-color: var(--retro-code-bg);
+	background-color: var(--retro-pre-bg);
 	border: 1px solid;
 	border-color: var(--win-dark) var(--win-light) var(--win-light) var(--win-dark);
 	box-shadow:
@@ -411,6 +421,8 @@ a.retro-tag:hover {
 /* 长篇正文阅读容器 */
 .retro-prose {
 	max-width: var(--retro-prose-width);
+	width: 100%;
+	min-width: 0;
 	margin: 0 auto;
 	font-size: 1rem;
 	line-height: 1.82;
@@ -426,6 +438,83 @@ a.retro-tag:hover {
 	padding-bottom: 0.35rem;
 	border-bottom: 1px solid var(--win-shadow);
 	box-shadow: 0 1px 0 var(--win-highlight);
+}
+
+/* Windows 98 经典滚动条与 Markdown 表格独立横向滚动容器 */
+.window-body,
+.table-scroll-wrap {
+	scrollbar-width: thin;
+	scrollbar-color: var(--win-shadow) var(--win-face);
+}
+
+.window-body::-webkit-scrollbar,
+.table-scroll-wrap::-webkit-scrollbar {
+	width: 14px;
+	height: 14px;
+}
+
+.window-body::-webkit-scrollbar-track,
+.table-scroll-wrap::-webkit-scrollbar-track {
+	background: var(--win-face);
+	border: 1px solid var(--win-shadow);
+}
+
+.window-body::-webkit-scrollbar-thumb,
+.table-scroll-wrap::-webkit-scrollbar-thumb {
+	background: var(--win-face);
+	border: 1px solid;
+	border-color: var(--win-light) var(--win-dark) var(--win-dark) var(--win-light);
+	box-shadow:
+		inset 1px 1px 0 var(--win-highlight),
+		inset -1px -1px 0 var(--win-shadow);
+}
+
+.table-scroll-wrap {
+	display: block;
+	width: 100%;
+	max-width: 100%;
+	margin: 1.25rem 0;
+	overflow-x: auto;
+	overflow-y: hidden;
+	-webkit-overflow-scrolling: touch;
+	background: var(--win-field);
+	border: 1px solid;
+	border-color: var(--win-dark) var(--win-light) var(--win-light) var(--win-dark);
+	box-shadow:
+		inset 1px 1px 0 var(--win-shadow),
+		inset -1px -1px 0 var(--win-highlight);
+}
+
+.retro-prose table {
+	display: table;
+	width: 100%;
+	min-width: 560px;
+	border-collapse: collapse;
+	margin: 0;
+	font-size: 0.88rem;
+	line-height: 1.55;
+	background: var(--win-field);
+	color: var(--retro-text);
+}
+
+.retro-prose th,
+.retro-prose td {
+	padding: 0.52rem 0.72rem;
+	border: 1px solid var(--retro-border);
+	text-align: left;
+	vertical-align: top;
+}
+
+.retro-prose th {
+	background: var(--retro-panel-alt);
+	color: var(--retro-heading);
+	font-family: var(--font-mono);
+	font-weight: 700;
+	white-space: nowrap;
+}
+
+.retro-prose tr:nth-child(even) td {
+	background: rgba(128, 128, 128, 0.06);
 }
 
 .sr-only {

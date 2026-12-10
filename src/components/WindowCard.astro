@@ -314,12 +314,12 @@ const resolvedTaskLabel = taskLabel ?? title;
 	/* 窗口内部独立滚动区，防止长内容撑高外部桌面 */
 	.window-body {
 		flex: 1 1 auto;
+		min-width: 0;
 		min-height: 0;
+		max-width: 100%;
 		overflow-y: auto;
 		overflow-x: auto;
 		background: var(--retro-panel);
-		scrollbar-width: thin;
-		scrollbar-color: var(--win-shadow) var(--win-face);
 	}
 
 	.window-body--padded {
@@ -414,7 +414,8 @@ const resolvedTaskLabel = taskLabel ?? title;
 		}
 
 		.window-body {
-			overflow: visible;
+			overflow-y: visible;
+			overflow-x: hidden;
 			flex: none;
 		}
 

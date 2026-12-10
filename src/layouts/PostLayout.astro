@@ -164,6 +164,8 @@ const categoryHref = withBase(`/blog/categories/${toCategorySlug(category)}/`);
 		display: flex;
 		flex-direction: column;
 		gap: 1.5rem;
+		min-width: 0;
+		max-width: 100%;
 	}
 
 	.header-back {
@@ -235,6 +237,8 @@ const categoryHref = withBase(`/blog/categories/${toCategorySlug(category)}/`);
 	}
 
 	.post-content {
+		width: 100%;
+		min-width: 0;
 		padding: 1rem 1.25rem;
 		background: var(--win-field);
 		border: 1px solid;
@@ -242,6 +246,12 @@ const categoryHref = withBase(`/blog/categories/${toCategorySlug(category)}/`);
 		box-shadow:
 			inset 1px 1px 0 var(--win-shadow),
 			inset -1px -1px 0 var(--win-highlight);
+	}
+
+	@media (max-width: 560px) {
+		.post-content {
+			padding: 0.8rem 0.75rem;
+		}
 	}
 
 	.post-nav-grid {

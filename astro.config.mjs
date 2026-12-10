@@ -9,15 +9,22 @@
 
 // @ts-check
 
+import { satteri } from '@astrojs/markdown-satteri';
 import mdx from '@astrojs/mdx';
 import sitemap from '@astrojs/sitemap';
 import vue from '@astrojs/vue';
 import { defineConfig, fontProviders } from 'astro/config';
+import { satteriTableWrapperPlugin } from './src/utils/rehypeTableWrapper';
 
 // https://astro.build/config
 export default defineConfig({
 	site: 'https://lunaticbaka9.github.io',
 	base: '/LunaticBaka9',
+	markdown: {
+		processor: satteri({
+			hastPlugins: [satteriTableWrapperPlugin],
+		}),
+	},
 	integrations: [mdx(), sitemap(), vue()],
 	fonts: [
 		{
