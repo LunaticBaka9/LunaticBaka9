@@ -38,34 +38,11 @@
 
 </div>
 
----
-
-### 📊 GitHub 数据统计
-
 <div align="center">
-  <!-- 左侧：综合数据统计（支持亮/暗模式自动切换，中文界面） -->
-  <a href="https://github.com/LunaticBaka9">
-    <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="https://github-readme-stats.vercel.app/api?username=LunaticBaka9&show_icons=true&theme=tokyonight&hide_border=true&bg_color=0D1117&locale=cn" />
-      <source media="(prefers-color-scheme: light)" srcset="https://github-readme-stats.vercel.app/api?username=LunaticBaka9&show_icons=true&theme=default&hide_border=true&locale=cn" />
-      <img height="170em" src="https://github-readme-stats.vercel.app/api?username=LunaticBaka9&show_icons=true&theme=tokyonight&hide_border=true&locale=cn" alt="GitHub 数据统计" />
-    </picture>
-  </a>
-  <!-- 右侧：常用语言占比（支持亮/暗模式自动切换，中文界面） -->
-  <a href="https://github.com/LunaticBaka9">
-    <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="https://github-readme-stats.vercel.app/api/top-langs/?username=LunaticBaka9&layout=compact&theme=tokyonight&hide_border=true&bg_color=0D1117&locale=cn" />
-      <source media="(prefers-color-scheme: light)" srcset="https://github-readme-stats.vercel.app/api/top-langs/?username=LunaticBaka9&layout=compact&theme=default&hide_border=true&locale=cn" />
-      <img height="170em" src="https://github-readme-stats.vercel.app/api/top-langs/?username=LunaticBaka9&layout=compact&theme=tokyonight&hide_border=true&locale=cn" alt="常用语言占比" />
-    </picture>
-  </a>
-</div>
 
----
+<!-- 贪吃蛇动画：自动读取 output 分支生成的 SVG，同样支持亮/暗双皮肤 -->
 
-<div align="center">
-  <!-- 贪吃蛇动画：自动读取 output 分支生成的 SVG，同样支持亮/暗双皮肤 -->
-  <picture>
+<picture>
     <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/LunaticBaka9/LunaticBaka9/output/github-contribution-grid-snake-dark.svg" />
     <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/LunaticBaka9/LunaticBaka9/output/github-contribution-grid-snake.svg" />
     <img alt="GitHub 贡献度贪吃蛇动画" src="https://raw.githubusercontent.com/LunaticBaka9/LunaticBaka9/output/github-contribution-grid-snake.svg" />
