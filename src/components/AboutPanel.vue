@@ -59,7 +59,7 @@ const currentYear = new Date().getFullYear();
 					class="bbs-thread-row about-row"
 				>
 					<span class="bbs-row-num">#{{ String(idx + 1).padStart(2, '0') }}</span>
-					<span class="bbs-topic-summary">{{ area }}</span>
+					<span class="bbs-topic-summary bbs-topic-summary--wrap">{{ area }}</span>
 				</li>
 			</ul>
 		</section>

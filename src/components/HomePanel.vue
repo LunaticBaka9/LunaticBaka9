@@ -160,13 +160,16 @@ const githubLink = props.socialLinks.find((link) => link.icon === 'github');
 							<button
 								type="button"
 								class="quick-log-btn"
+								:title="post.data.title"
 								:data-open-blog-post="post.id"
 								@click="emit('open-post', post.id)"
 							>
 								{{ post.data.title }}
 							</button>
 						</h4>
-						<p class="bbs-topic-summary">{{ post.data.description }}</p>
+						<p class="bbs-topic-summary" :title="post.data.description">
+							{{ post.data.description }}
+						</p>
 					</div>
 
 					<div class="bbs-col-actions">

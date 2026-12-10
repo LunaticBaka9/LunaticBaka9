@@ -894,6 +894,7 @@ button.retro-tag:hover {
 	align-items: baseline;
 	flex-wrap: wrap;
 	gap: 0.25rem 0.55rem;
+	flex: 1 1 auto;
 	min-width: 0;
 }
 
@@ -902,6 +903,8 @@ button.retro-tag:hover {
 	font-size: 0.88rem;
 	font-weight: 700;
 	color: var(--bbs-cat-text);
+	white-space: normal;
+	word-break: break-word;
 }
 
 .bbs-cat-desc {
@@ -986,18 +989,44 @@ button.retro-tag:hover {
 
 .bbs-topic-title {
 	margin: 0;
+	min-width: 0;
+	max-width: 100%;
 	font-family: var(--font-mono);
 	font-size: 0.92rem;
 	font-weight: 700;
 	line-height: 1.35;
 	color: var(--retro-heading);
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.bbs-topic-title > button,
+.bbs-topic-title > a {
+	display: block;
+	width: 100%;
+	max-width: 100%;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
 }
 
 .bbs-topic-summary {
 	margin: 0;
+	min-width: 0;
+	max-width: 100%;
 	font-size: 0.84rem;
 	line-height: 1.5;
 	color: var(--retro-text);
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.bbs-topic-summary--wrap {
+	white-space: normal;
+	overflow: visible;
+	text-overflow: clip;
 }
 
 .bbs-post-quote {

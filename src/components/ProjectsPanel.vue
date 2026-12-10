@@ -138,8 +138,10 @@ function formatIndex(idx: number): string {
 						</div>
 
 						<div class="bbs-col-topic">
-							<h4 class="bbs-topic-title">{{ project.title }}</h4>
-							<p class="bbs-topic-summary">{{ project.summary }}</p>
+							<h4 class="bbs-topic-title" :title="project.title">{{ project.title }}</h4>
+							<p class="bbs-topic-summary" :title="project.summary">
+								{{ project.summary }}
+							</p>
 							<p v-if="project.notes" class="bbs-post-quote">
 								&gt; {{ project.notes }}
 							</p>

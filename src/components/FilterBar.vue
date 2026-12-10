@@ -173,13 +173,14 @@ function formatIndex(idx: number): string {
 								v-if="inWindow"
 								type="button"
 								class="post-title-btn"
+								:title="post.title"
 								@click="openPostInWindow(post.id)"
 							>
 								{{ post.title }}
 							</button>
-							<a v-else :href="post.href">{{ post.title }}</a>
+							<a v-else :href="post.href" :title="post.title">{{ post.title }}</a>
 						</h4>
-						<p class="bbs-topic-summary">{{ post.description }}</p>
+						<p class="bbs-topic-summary" :title="post.description">{{ post.description }}</p>
 						<ul v-if="post.tags.length > 0" class="bbs-chips" aria-label="文章标签">
 							<li v-for="tag in post.tags" :key="tag" class="bbs-chip">{{ tag }}</li>
 						</ul>

@@ -98,10 +98,19 @@ watch(
 
 		<div v-else class="blog-reader-view">
 			<div class="reader-toolbar">
-				<button type="button" class="retro-btn bbs-btn-sm" @click="emit('select-post', null)">
+				<button
+					type="button"
+					class="retro-btn bbs-btn-sm reader-back-btn"
+					@click="emit('select-post', null)"
+				>
 					← 返回主题列表
 				</button>
-				<span class="reader-indicator">~/blog/{{ activePost.id }}.md</span>
+				<span
+					class="reader-indicator"
+					:title="`~/blog/${activePost.id}.md`"
+				>
+					~/blog/{{ activePost.id }}.md
+				</span>
 			</div>
 
 			<article class="bbs-board reader-article">
@@ -139,7 +148,8 @@ watch(
 					<button
 						v-if="adjacent.prev"
 						type="button"
-						class="retro-btn bbs-btn-sm"
+						class="retro-btn bbs-btn-sm reader-adj-btn"
+						:title="adjacent.prev.data.title"
 						@click="openPost(adjacent.prev.id)"
 					>
 						← 上一帖：{{ adjacent.prev.data.title }}
@@ -149,7 +159,8 @@ watch(
 					<button
 						v-if="adjacent.next"
 						type="button"
-						class="retro-btn bbs-btn-sm"
+						class="retro-btn bbs-btn-sm reader-adj-btn"
+						:title="adjacent.next.data.title"
 						@click="openPost(adjacent.next.id)"
 					>
 						下一帖：{{ adjacent.next.data.title }} →
@@ -188,14 +199,25 @@ watch(
 	align-items: center;
 	justify-content: space-between;
 	gap: 0.75rem;
-	flex-wrap: wrap;
+	flex-wrap: nowrap;
+	min-width: 0;
 	margin-bottom: 0.75rem;
 }
 
+.reader-back-btn {
+	flex-shrink: 0;
+}
+
 .reader-indicator {
+	flex: 1 1 auto;
+	min-width: 0;
+	text-align: right;
 	font-family: var(--font-mono);
 	font-size: 0.75rem;
 	color: var(--retro-muted);
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
 }
 
 .reader-post-bar {
@@ -256,6 +278,14 @@ watch(
 	padding: 0.65rem 0.85rem;
 	background: var(--win-face);
 	border-top: 1px solid var(--bbs-grid-line);
+}
+
+.reader-adj-btn {
+	display: block;
+	max-width: 100%;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
 }
 
 .reader-end {

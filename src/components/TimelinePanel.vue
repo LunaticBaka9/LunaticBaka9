@@ -143,6 +143,7 @@ const filteredGroups = computed(() =>
 									v-if="item.kind === 'post' && item.postId"
 									type="button"
 									class="axis-post-btn"
+									:title="item.title"
 									:data-open-blog-post="item.postId"
 									@click="emit('open-post', item.postId)"
 								>
@@ -152,6 +153,7 @@ const filteredGroups = computed(() =>
 									v-else-if="item.kind === 'project' && !item.external"
 									type="button"
 									class="axis-post-btn"
+									:title="item.title"
 									data-open-window="win-projects"
 									@click="emit('open-window', 'win-projects')"
 								>
@@ -160,13 +162,14 @@ const filteredGroups = computed(() =>
 								<a
 									v-else
 									:href="item.href"
+									:title="item.title"
 									target="_blank"
 									rel="noopener noreferrer"
 								>
 									{{ item.title }} ↗
 								</a>
 							</h4>
-							<p class="bbs-topic-summary">{{ item.summary }}</p>
+							<p class="bbs-topic-summary" :title="item.summary">{{ item.summary }}</p>
 						</div>
 
 						<div class="bbs-col-actions">

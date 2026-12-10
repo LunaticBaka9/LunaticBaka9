@@ -102,7 +102,7 @@ defineExpose({
 		>
 			<div class="window-title-group">
 				<span class="window-glyph" aria-hidden="true">▪</span>
-				<span class="window-title">{{ win.title }}</span>
+				<span class="window-title" :title="win.title">{{ win.title }}</span>
 			</div>
 
 			<div class="window-right" data-no-drag>
@@ -228,7 +228,8 @@ defineExpose({
 	align-items: center;
 	gap: 0.45rem;
 	min-width: 0;
-	flex: 1;
+	flex: 1 1 auto;
+	overflow: hidden;
 }
 
 .window-glyph {
