@@ -114,11 +114,13 @@ watch(
 			</div>
 
 			<article class="bbs-board reader-article">
-				<header class="bbs-cat-banner">
+				<header class="bbs-cat-banner reader-cat-banner">
 					<div class="bbs-cat-left">
-						<h2 class="bbs-cat-title">■ 主题：{{ activePost.data.title }}</h2>
+						<h1 class="bbs-cat-title reader-cat-title">
+							■ 主题：{{ activePost.data.title }}
+						</h1>
 					</div>
-					<span class="bbs-cat-count">#1 楼主</span>
+					<span class="bbs-cat-count reader-cat-count">#1 楼主</span>
 				</header>
 
 				<div class="reader-post-bar">
@@ -220,6 +222,29 @@ watch(
 	white-space: nowrap;
 }
 
+.reader-cat-banner {
+	flex-wrap: nowrap;
+	align-items: flex-start;
+	gap: 0.75rem;
+	padding: 0.62rem 0.85rem;
+}
+
+.reader-cat-title {
+	font-size: clamp(1.125rem, 1.8vw, 1.375rem);
+	font-weight: 700;
+	line-height: 1.38;
+	letter-spacing: 0;
+	padding: 0.08rem 0;
+	white-space: normal;
+	overflow-wrap: break-word;
+	word-break: break-word;
+}
+
+.reader-cat-count {
+	margin-top: 0.16rem;
+	white-space: nowrap;
+}
+
 .reader-post-bar {
 	display: flex;
 	flex-wrap: wrap;
@@ -268,6 +293,19 @@ watch(
 	max-width: none;
 	width: 100%;
 	min-width: 0;
+	font-size: 0.96rem;
+}
+
+.reader-prose :deep(h2) {
+	font-size: clamp(1.02rem, 1.3vw, 1.125rem);
+	line-height: 1.35;
+	margin-top: 1.75rem;
+}
+
+.reader-prose :deep(h3) {
+	font-size: 1rem;
+	line-height: 1.35;
+	margin-top: 1.4rem;
 }
 
 .reader-footer {
