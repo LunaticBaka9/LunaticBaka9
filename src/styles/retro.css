@@ -470,6 +470,92 @@ img {
 	border-radius: 0;
 }
 
+.retro-prose img.markdown-image {
+	display: block;
+	max-width: min(100%, 600px);
+	height: auto;
+	margin: 10px auto;
+	cursor: zoom-in;
+}
+
+.retro-prose .markdown-image-figure {
+	display: block;
+	width: min(100%, 600px);
+	max-width: 100%;
+	margin: 10px auto;
+}
+
+.retro-prose .markdown-image-figure img.markdown-image {
+	width: auto;
+	max-width: 100%;
+	margin: 0 auto;
+}
+
+.retro-prose .markdown-image-figure--sm {
+	width: min(100%, 360px);
+}
+
+.retro-prose .markdown-image-figure--left,
+.retro-prose .markdown-image-figure--right {
+	width: min(100%, 300px);
+	max-width: 300px;
+	margin-top: 10px;
+	margin-bottom: 12px;
+}
+
+.retro-prose .markdown-image-figure--left {
+	float: left;
+	margin-right: 20px;
+	margin-left: 0;
+}
+
+.retro-prose .markdown-image-figure--right {
+	float: right;
+	margin-right: 0;
+	margin-left: 20px;
+}
+
+.retro-prose .markdown-image-figure--full {
+	width: 100%;
+	max-width: 100%;
+}
+
+.retro-prose .markdown-image-figure--full img.markdown-image {
+	width: 100%;
+	max-width: 100%;
+}
+
+.retro-prose .markdown-image-figure--frame {
+	padding: 4px;
+	background: var(--win-face);
+	border: 2px solid;
+	border-color: var(--win-light) var(--win-dark) var(--win-dark) var(--win-light);
+	box-shadow:
+		inset 1px 1px 0 var(--win-shadow),
+		inset -1px -1px 0 var(--win-highlight);
+}
+
+.retro-prose .markdown-image-caption {
+	margin-top: 4px;
+	padding: 2px 6px;
+	border-top: 1px solid var(--bbs-grid-line);
+	background: var(--win-field);
+	color: var(--retro-muted);
+	font-size: 0.75rem;
+	line-height: 1.35;
+	text-align: center;
+}
+
+@media (max-width: 700px) {
+	.retro-prose .markdown-image-figure--left,
+	.retro-prose .markdown-image-figure--right {
+		float: none;
+		width: min(100%, 600px);
+		max-width: 100%;
+		margin: 10px auto;
+	}
+}
+
 code,
 pre,
 kbd,

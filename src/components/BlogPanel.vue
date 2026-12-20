@@ -13,7 +13,7 @@
     />
 -->
 <script setup lang="ts">
-import { computed, nextTick, ref, watch } from 'vue';
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { getAdjacentPosts, type CategorySummary } from '../utils/blogService';
 import type { LoadedBlogPost } from '../utils/contentLoader';
 import { withBase } from '../utils/paths';
@@ -31,6 +31,11 @@ const emit = defineEmits<{
 }>();
 
 const rootEl = ref<HTMLElement | null>(null);
+const lightboxEl = ref<HTMLElement | null>(null);
+const lightboxSrc = ref<string | null>(null);
+const lightboxAlt = ref('');
+
+const imageLayoutModifiers = new Set(['sm', 'left', 'right', 'frame', 'full']);
 
 const filterablePosts = computed<FilterablePost[]>(() =>
 	props.posts.map((post) => ({
@@ -67,12 +72,127 @@ function handleFilterBarOpenPost(event: Event) {
 	}
 }
 
+function parseImageAlt(rawAlt: string): {
+	caption: string;
+	modifiers: Set<string>;
+} {
+	const parts = rawAlt.split('|');
+	const caption = parts.shift()?.trim() ?? '';
+	const modifiers = new Set<string>();
+
+	for (const part of parts) {
+		for (const modifier of part.trim().toLowerCase().split(/\s+/)) {
+			if (imageLayoutModifiers.has(modifier)) modifiers.add(modifier);
+		}
+	}
+
+	return { caption, modifiers };
+}
+
+function enhanceMarkdownImages() {
+	const prose = rootEl.value?.querySelector<HTMLElement>('.reader-prose');
+	if (!prose) return;
+
+	const images = prose.querySelectorAll<HTMLImageElement>(
+		'img:not([data-markdown-image-enhanced])',
+	);
+
+	for (const image of images) {
+		image.dataset.markdownImageEnhanced = 'true';
+		image.classList.add('markdown-image');
+
+		const { caption, modifiers } = parseImageAlt(image.alt);
+		image.alt = caption;
+
+		const figure = document.createElement('figure');
+		figure.classList.add('markdown-image-figure');
+		if (modifiers.has('sm')) figure.classList.add('markdown-image-figure--sm');
+		if (modifiers.has('frame')) figure.classList.add('markdown-image-figure--frame');
+		if (modifiers.has('full')) {
+			figure.classList.add('markdown-image-figure--full');
+		} else if (modifiers.has('left')) {
+			figure.classList.add('markdown-image-figure--left');
+		} else if (modifiers.has('right')) {
+			figure.classList.add('markdown-image-figure--right');
+		}
+
+		const parent = image.parentElement;
+		const isImageOnlyParagraph =
+			parent?.tagName === 'P' &&
+			Array.from(parent.childNodes).every(
+				(node) =>
+					node === image ||
+					(node.nodeType === Node.TEXT_NODE && !node.textContent?.trim()),
+			);
+
+		if (isImageOnlyParagraph && parent) {
+			parent.replaceWith(figure);
+		} else {
+			image.replaceWith(figure);
+		}
+		figure.append(image);
+
+		if (caption) {
+			const captionElement = document.createElement('figcaption');
+			captionElement.className = 'markdown-image-caption';
+			captionElement.textContent = caption;
+			figure.append(captionElement);
+		}
+	}
+}
+
+function openLightbox(image: HTMLImageElement) {
+	lightboxSrc.value = image.currentSrc || image.src;
+	lightboxAlt.value = image.alt;
+	nextTick(() => lightboxEl.value?.focus());
+}
+
+function closeLightbox() {
+	lightboxSrc.value = null;
+	lightboxAlt.value = '';
+}
+
+function handleReaderClick(event: MouseEvent) {
+	const target = event.target;
+	if (!(target instanceof Element)) return;
+
+	const image = target.closest<HTMLImageElement>('img.markdown-image');
+	if (!image || !rootEl.value?.contains(image)) return;
+
+	event.stopPropagation();
+	openLightbox(image);
+}
+
+function handleKeydown(event: KeyboardEvent) {
+	if (event.key === 'Escape' && lightboxSrc.value) {
+		event.stopPropagation();
+		closeLightbox();
+	}
+}
+
+onMounted(() => {
+	document.addEventListener('keydown', handleKeydown);
+});
+
+onBeforeUnmount(() => {
+	document.removeEventListener('keydown', handleKeydown);
+});
+
 watch(
 	() => props.selectedPostId,
 	async () => {
 		await nextTick();
 		emit('scroll-top');
 	},
+);
+
+watch(
+	() => activePost.value?.html,
+	async () => {
+		await nextTick();
+		enhanceMarkdownImages();
+	},
+	{ immediate: true },
 );
 </script>
 
@@ -143,7 +263,11 @@ watch(
 						<img :src="activePost.heroImageSrc" :alt="activePost.data.title" />
 					</div>
 
-					<div class="retro-prose reader-prose" v-html="activePost.html" />
+					<div
+						class="retro-prose reader-prose"
+						v-html="activePost.html"
+						@click="handleReaderClick"
+					/>
 				</div>
 
 				<footer class="reader-footer">
@@ -172,6 +296,29 @@ watch(
 			</article>
 		</div>
 	</div>
+
+	<Teleport to="body">
+		<div
+			v-if="lightboxSrc"
+			ref="lightboxEl"
+			class="image-lightbox"
+			role="dialog"
+			aria-modal="true"
+			aria-label="图片预览"
+			tabindex="-1"
+			@click.self="closeLightbox"
+		>
+			<button
+				type="button"
+				class="image-lightbox-close"
+				aria-label="关闭图片预览"
+				@click="closeLightbox"
+			>
+				×
+			</button>
+			<img :src="lightboxSrc" :alt="lightboxAlt" />
+		</div>
+	</Teleport>
 </template>
 
 <style scoped>
@@ -294,6 +441,48 @@ watch(
 	width: 100%;
 	min-width: 0;
 	font-size: 0.96rem;
+}
+
+.image-lightbox {
+	position: fixed;
+	inset: 0;
+	z-index: 2000;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	padding: 1.25rem;
+	background: rgb(0 0 0 / 82%);
+	cursor: zoom-out;
+}
+
+.image-lightbox img {
+	max-width: calc(100vw - 2.5rem);
+	max-height: calc(100vh - 2.5rem);
+	object-fit: contain;
+	border: 2px solid;
+	border-color: var(--win-light) var(--win-dark) var(--win-dark) var(--win-light);
+	box-shadow:
+		inset 1px 1px 0 var(--win-shadow),
+		inset -1px -1px 0 var(--win-highlight),
+		0 0 0 3px rgb(0 0 0 / 55%);
+	cursor: default;
+}
+
+.image-lightbox-close {
+	position: absolute;
+	top: 0.75rem;
+	right: 0.75rem;
+	width: 2rem;
+	height: 2rem;
+	padding: 0;
+	border: 2px solid;
+	border-color: var(--win-light) var(--win-dark) var(--win-dark) var(--win-light);
+	background: var(--win-face);
+	color: var(--retro-text);
+	font-family: var(--font-mono);
+	font-size: 1.15rem;
+	line-height: 1;
+	cursor: pointer;
 }
 
 .reader-prose :deep(h2) {
