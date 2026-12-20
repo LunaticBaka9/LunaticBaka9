@@ -173,6 +173,18 @@ function groupPairImages(prose: HTMLElement) {
         row.className = "md-img-row";
         figure.replaceWith(row);
         row.append(figure, nextFigure);
+
+        for (const pairFigure of [figure, nextFigure]) {
+            const card = document.createElement("div");
+            card.className = "md-img-card";
+            const caption = pairFigure.querySelector<HTMLElement>(
+                ":scope > .markdown-image-caption",
+            );
+
+            pairFigure.replaceWith(card);
+            card.append(pairFigure);
+            if (caption) card.append(caption);
+        }
     }
 }
 
