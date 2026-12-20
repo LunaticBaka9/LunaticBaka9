@@ -61,6 +61,20 @@ const assetModules = import.meta.glob<string>(
 	},
 );
 
+const blogAssetModules = import.meta.glob<string>(
+	'../content/blog/assets/*',
+	{
+		eager: true,
+		import: 'default',
+	},
+);
+
+const blogAssetUrlByFileName: Record<string, string> = {};
+for (const [filePath, url] of Object.entries(blogAssetModules)) {
+	const fileName = filePath.split('/').pop() ?? filePath;
+	blogAssetUrlByFileName[fileName] = url;
+}
+
 function extractFileId(filePath: string): string {
 	const segments = filePath.split('/');
 	const fileName = segments[segments.length - 1] ?? filePath;
@@ -72,6 +86,12 @@ function resolveAssetUrl(rawPath: string): string {
 	if (!trimmed) return '';
 	if (/^(https?:)?\/\//i.test(trimmed) || trimmed.startsWith('data:')) {
 		return trimmed;
+	}
+	if (/^(?:src\/content\/blog\/)?assets\/[^/]+$/.test(trimmed)) {
+		const fileName = trimmed.split('/').pop();
+		if (fileName && blogAssetUrlByFileName[fileName]) {
+			return blogAssetUrlByFileName[fileName];
+		}
 	}
 	const fileName = trimmed.split('/').pop();
 	if (fileName) {
