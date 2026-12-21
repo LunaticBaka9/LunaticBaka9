@@ -57,7 +57,7 @@ function createRssBuildPlugin(): Plugin {
 
             const itemsXml = entries
                 .map((item) => {
-                    const link = `${SITE_ORIGIN}${BASE_PATH}#blog/${encodeURIComponent(item.id)}`;
+                    const link = `${SITE_ORIGIN}${BASE_PATH}#/blog/${encodeURIComponent(item.id)}`;
                     return [
                         "    <item>",
                         `      <title>${escapeXml(item.title)}</title>`,

@@ -20,6 +20,7 @@ import WindowShell from './components/WindowShell.vue';
 import { PROFILE, SITE_TITLE, SOCIAL_LINKS } from './consts';
 import { initSystemSounds, type SystemSoundsHandle } from './scripts/systemSounds';
 import { loadSiteContent } from './utils/contentLoader';
+import { createDesktopHash, parseDesktopHash } from './utils/desktopHashRoute';
 import { withBase } from './utils/paths';
 import { readSoundMuted } from './utils/soundPreference';
 import {
@@ -187,10 +188,20 @@ function initializeWindows() {
 	store.registerWindows(windowDescriptors, initialPlacements);
 }
 
-function openWindow(id: string) {
+function syncWindowHash(id: string) {
+	const nextHash = createDesktopHash({
+		windowId: id,
+		postId: id === 'win-blog' ? activeBlogPostId.value : null,
+	});
+	if (!nextHash || window.location.hash === nextHash) return;
+	window.location.hash = nextHash;
+}
+
+function openWindow(id: string, updateRoute = true) {
 	const snap = store.getSnapshot();
 	const target = snap.windows[id];
 	if (!target) return;
+	if (updateRoute) syncWindowHash(id);
 
 	if (!isDesktop.value) {
 		store.restoreWindow(id);
@@ -222,6 +233,7 @@ function openBlogPost(postId: string) {
 
 function selectBlogPost(postId: string | null) {
 	activeBlogPostId.value = postId;
+	syncWindowHash('win-blog');
 }
 
 function scrollBlogToTop() {
@@ -230,6 +242,7 @@ function scrollBlogToTop() {
 
 function focusWindow(id: string) {
 	selectedIconId.value = null;
+	syncWindowHash(id);
 	if (!isDesktop.value) return;
 	store.bringToFront(id);
 }
@@ -435,23 +448,17 @@ function handleViewportResize() {
 	});
 }
 
-function applyInitialHashRoute() {
-	try {
-		const hash = window.location.hash.replace(/^#/, '');
-		if (!hash) return;
-		if (hash === 'projects') openWindow('win-projects');
-		else if (hash === 'timeline') openWindow('win-timeline');
-		else if (hash === 'about') openWindow('win-about');
-		else if (hash === 'blog') openWindow('win-blog');
-		else if (hash.startsWith('blog/')) {
-			const postId = decodeURIComponent(hash.slice('blog/'.length));
-			if (content.posts.some((p) => p.id === postId)) {
-				openBlogPost(postId);
-			}
-		}
-	} catch {
-		// 忽略无效 hash
+function applyHashRoute() {
+	const route = parseDesktopHash(window.location.hash, (postId) =>
+		content.posts.some((post) => post.id === postId),
+	);
+	if (!route) return;
+
+	if (route.windowId === 'win-blog') {
+		activeBlogPostId.value = route.postId;
 	}
+	// hashchange 已经代表目标地址，这里只还原窗口状态，避免再次写入历史记录。
+	openWindow(route.windowId, false);
 }
 
 let unsubscribeStore: (() => void) | null = null;
@@ -470,7 +477,7 @@ onMounted(() => {
 		snapshot.value = nextSnap;
 	});
 	initializeWindows();
-	applyInitialHashRoute();
+	applyHashRoute();
 
 	soundsHandle = initSystemSounds({
 		storage: safeLocalStorage() ?? fallbackStorage,
@@ -483,6 +490,7 @@ onMounted(() => {
 	window.addEventListener('pointerup', stopPointerSessions);
 	window.addEventListener('pointercancel', stopPointerSessions);
 	window.addEventListener('resize', handleViewportResize);
+	window.addEventListener('hashchange', applyHashRoute);
 });
 
 onBeforeUnmount(() => {
@@ -494,6 +502,7 @@ onBeforeUnmount(() => {
 	window.removeEventListener('pointerup', stopPointerSessions);
 	window.removeEventListener('pointercancel', stopPointerSessions);
 	window.removeEventListener('resize', handleViewportResize);
+	window.removeEventListener('hashchange', applyHashRoute);
 });
 </script>
 

@@ -16,8 +16,10 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { getAdjacentPosts, type CategorySummary } from "../utils/blogService";
 import type { LoadedBlogPost } from "../utils/contentLoader";
+import { createBlogPostShareUrl } from "../utils/desktopHashRoute";
 import { withBase } from "../utils/paths";
 import FilterBar, { type FilterablePost } from "./FilterBar.vue";
+import SharePostButton from "./SharePostButton.vue";
 
 const props = defineProps<{
     posts: readonly LoadedBlogPost[];
@@ -44,16 +46,22 @@ const filterablePosts = computed<FilterablePost[]>(() =>
         description: post.data.description,
         dateLabel: post.dateLabel,
         category: post.category,
-        categoryHref: withBase(`#blog/category/${post.categorySlug}`),
+        categoryHref: withBase(`#/blog/category/${post.categorySlug}`),
         tags: post.tags,
         readingTimeLabel: post.readingTimeLabel,
-        href: withBase(`#blog/${post.id}`),
+        href: withBase(`#/blog/${post.id}`),
     })),
 );
 
 const activePost = computed<LoadedBlogPost | null>(() => {
     if (!props.selectedPostId) return null;
     return props.posts.find((p) => p.id === props.selectedPostId) ?? null;
+});
+
+// 根据当前站点地址生成完整链接，保留 GitHub Pages 子路径，但不复用可能滞后的旧 hash。
+const activePostShareUrl = computed(() => {
+    if (!activePost.value) return "";
+    return createBlogPostShareUrl(window.location, activePost.value.id);
 });
 
 const adjacent = computed(() => {
@@ -265,6 +273,7 @@ watch(
                 <span class="reader-indicator" :title="`~/blog/${activePost.id}.md`">
                     ~/blog/{{ activePost.id }}.md
                 </span>
+                <SharePostButton :share-url="activePostShareUrl" />
             </div>
 
             <article class="bbs-board reader-article">
